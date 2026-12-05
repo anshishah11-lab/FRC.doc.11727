@@ -487,14 +487,24 @@
 
                 <!-- Admin-Only Google Sheets Sync Info & Documentation Log Exports -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Google Sheets Sync Info (Admin Only) -->
+                    <!-- Google Sheets Sync Info & Live Database Link Editor (Admin Only) -->
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-3">
                         <div class="flex items-center justify-between">
                             <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-database text-accent_cyan mr-2"></i>Google Sheets Sync Info</h2>
                             <span id="admin-sync-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Connecting...</span>
                         </div>
-                        <p class="text-xs text-gray-500">Connected team database endpoint (auto-syncs every edit &amp; every 45s):</p>
-                        <div class="p-3 bg-gray-50 border border-gray-200 rounded-xl text-[11px] font-mono text-gray-600 break-all" id="admin-sheets-url-display"></div>
+                        <p class="text-xs text-gray-500">Connected Google Apps Script Web App URL (<code class="text-[11px] bg-gray-100 px-1 rounded">/exec</code>):</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="admin-sheets-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-mono text-gray-700 outline-none focus:ring-2 focus:ring-primary focus:bg-white">
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="saveCustomSheetsUrl()" class="px-3.5 py-2 bg-accent_cyan hover:bg-cyan-600 text-white font-bold rounded-xl text-xs transition whitespace-nowrap">
+                                    Save URL
+                                </button>
+                                <button type="button" onclick="resetDefaultSheetsUrl()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition whitespace-nowrap" title="Reset to built-in default URL">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
                         <div class="flex items-center justify-between text-xs pt-1">
                             <span class="text-gray-500">Last verified sync: <strong id="admin-last-sync" class="text-gray-800">Not synced yet</strong></span>
                             <button type="button" onclick="forceSaveAndSync(true)" class="px-3 py-1.5 bg-primary hover:bg-primary_light text-white font-bold rounded-lg text-xs transition">
@@ -885,7 +895,8 @@
         // ============================================================
         // TEAM CONFIGURATION & CONSTANTS
         // ============================================================
-        const TEAM_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzkGKcimHesYSo-hYRt3PoLVsFj7pWNp3f8RaV-4kULS1mD1Hjyw8xSt4CjYNLYaK6R/exec';
+        const DEFAULT_TEAM_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzkGKcimHesYSo-hYRt3PoLVsFj7pWNp3f8RaV-4kULS1mD1Hjyw8xSt4CjYNLYaK6R/exec';
+        const STORAGE_KEY_SHEETS_URL = 'slipstream_11727_sheets_url_v1';
 
         const SUBTEAMS = [
             'Mechanical',
@@ -935,6 +946,13 @@
                 // Ignore sandboxed storage restriction
             }
         }
+
+        function getTeamSheetsUrl() {
+            const saved = safeStorageGet(STORAGE_KEY_SHEETS_URL);
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_TEAM_SHEETS_URL;
+        }
+
+        let TEAM_SHEETS_URL = getTeamSheetsUrl();
 
         // ============================================================
         // APPLICATION STATE
@@ -2379,63 +2397,6 @@
             }
         };
 
-        function getAdminLogExportRows(subteamFilter) {
-            const logs = state.logs.filter(l => {
-                if (subteamFilter === 'all') return true;
-                const st = state.students.find(s => s.id === l.studentId);
-                return st ? personInSubteam(st, subteamFilter) : normalizeSubteam(l.subteam) === subteamFilter;
-            });
-            return logs.map(l => {
-                const st = state.students.find(s => s.id === l.studentId);
-                const proj = state.projects.find(p => p.id === l.projectId)?.name || 'Project';
-                return [
-                    l.date || '',
-                    st ? st.name : (l.studentName || 'Member'),
-                    st?.role === 'mentor' ? 'Mentor' : 'Student',
-                    st ? formatPersonSubteams(st) : normalizeSubteam(l.subteam),
-                    proj,
-                    (parseFloat(l.hours) || 0).toFixed(2),
-                    l.description || '',
-                    l.blockers || ''
-                ];
-            });
-        }
-
-        window.adminExportLogsCSV = () => {
-            if (!isAdmin) return;
-            const subFilter = document.getElementById('admin-export-subteam')?.value || 'all';
-            const headers = ['Date', 'Name', 'Role', 'Subteam', 'Project', 'Hours', 'Documentation', 'Blockers'];
-            const suffix = subFilter === 'all' ? 'All_Subteams' : subFilter.replace(/[^a-z0-9]/gi, '_');
-            downloadCSV(`SlipStream_11727_Logs_${suffix}_${getTodayStr()}.csv`, headers, getAdminLogExportRows(subFilter));
-            showMessage('Logs Exported', `Downloaded documentation logs CSV (${subFilter === 'all' ? 'All Subteams' : subFilter}).`);
-        };
-
-        window.adminExportLogsPDF = () => {
-            if (!isAdmin) return;
-            try {
-                const subFilter = document.getElementById('admin-export-subteam')?.value || 'all';
-                const rows = getAdminLogExportRows(subFilter);
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: 'landscape' });
-                doc.setFontSize(16);
-                doc.text(`FRC 11727 SlipStream - Documentation Logs (${subFilter === 'all' ? 'All Subteams' : subFilter})`, 14, 16);
-                doc.setFontSize(10);
-                doc.text(`Generated on ${getTodayStr()} | Total Logs: ${rows.length}`, 14, 22);
-                doc.autoTable({
-                    startY: 28,
-                    head: [['Date', 'Name', 'Role', 'Subteam', 'Project', 'Hours', 'Documentation', 'Blockers']],
-                    body: rows,
-                    styles: { fontSize: 8 },
-                    headStyles: { fillColor: [15, 43, 91] }
-                });
-                const suffix = subFilter === 'all' ? 'All_Subteams' : subFilter.replace(/[^a-z0-9]/gi, '_');
-                doc.save(`SlipStream_11727_Logs_${suffix}_${getTodayStr()}.pdf`);
-            } catch (err) {
-                console.error(err);
-                showMessage('Export Error', 'PDF library failed to load. Please try CSV export.');
-            }
-        };
-
         // ============================================================
         // RECAPS VIEW
         // ============================================================
@@ -2773,8 +2734,10 @@
             updateAutoRunLabels();
             renderMeetingSubteamPills();
 
-            const urlDisplay = document.getElementById('admin-sheets-url-display');
-            if (urlDisplay) urlDisplay.textContent = TEAM_SHEETS_URL;
+            const urlInput = document.getElementById('admin-sheets-url-input');
+            if (urlInput && document.activeElement !== urlInput) {
+                urlInput.value = TEAM_SHEETS_URL;
+            }
 
             const lastSyncEl = document.getElementById('admin-last-sync');
             if (lastSyncEl && lastSyncTimestamp) {
@@ -2828,6 +2791,44 @@
                 `).join('') : `<li class="py-4 text-center text-gray-400 italic">No active mentors yet.</li>`;
             }
         }
+
+        window.saveCustomSheetsUrl = async () => {
+            if (!isAdmin) return;
+            const input = document.getElementById('admin-sheets-url-input');
+            const newUrl = (input?.value || '').trim();
+
+            if (!newUrl || !newUrl.startsWith('https://script.google.com/')) {
+                showMessage('Invalid URL', 'Please enter a valid Google Apps Script Web App URL starting with https://script.google.com/ and ending in /exec.');
+                return;
+            }
+
+            const confirmed = await showConfirm(
+                'Switch Database URL?',
+                'Switch the active Google Sheets endpoint to this new URL and sync immediately?'
+            );
+            if (!confirmed) return;
+
+            TEAM_SHEETS_URL = newUrl;
+            safeStorageSet(STORAGE_KEY_SHEETS_URL, newUrl);
+            await forceSaveAndSync(true);
+            renderAdmin();
+        };
+
+        window.resetDefaultSheetsUrl = async () => {
+            if (!isAdmin) return;
+            const confirmed = await showConfirm(
+                'Reset Database URL?',
+                'Revert back to the default built-in Google Sheets URL?'
+            );
+            if (!confirmed) return;
+
+            safeStorageRemove(STORAGE_KEY_SHEETS_URL);
+            TEAM_SHEETS_URL = DEFAULT_TEAM_SHEETS_URL;
+            const input = document.getElementById('admin-sheets-url-input');
+            if (input) input.value = TEAM_SHEETS_URL;
+            await forceSaveAndSync(true);
+            renderAdmin();
+        };
 
         window.deleteProject = async (id) => {
             if (!isAdmin) return;
