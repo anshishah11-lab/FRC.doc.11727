@@ -516,7 +516,7 @@ body {
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-shield-halved text-primary mr-2"></i>Admin Dashboard</h1>
-                    <p class="text-sm text-gray-500">Manage team projects, roster, live Firebase data, exports, and meeting broadcasts.</p>
+                    <p class="text-sm text-gray-500">Manage team projects, roster, live Firebase data, exports, meeting broadcasts, and automated task reminders.</p>
                 </div>
                 <button type="button" onclick="adminLogout()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-xl text-xs sm:text-sm transition self-start sm:self-auto">
                     <i class="fa-solid fa-lock mr-1.5"></i>Lock Admin Mode
@@ -668,7 +668,7 @@ body {
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label for="admin-meeting-note" class="block text-xs font-bold text-gray-700 uppercase mb-1">Meeting Note / Session Label</label>
-                            <input type="text" id="admin-meeting-note" placeholder="e.g., Saturday Build Day — Swerve & Elevator Integration" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
+                            <input type="text" id="admin-meeting-note" placeholder="e.g., Saturday Build Day — Swerve &amp; Elevator Integration" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
                         </div>
                         <div>
                             <label for="admin-meeting-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Meeting Hours (For Mentors)</label>
@@ -727,6 +727,104 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                         <button type="button" onclick="triggerMeetingEnd()" class="px-5 py-2.5 bg-accent_orange hover:bg-orange-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition">
                             <i class="fa-solid fa-paper-plane mr-1.5"></i>Record Meeting &amp; Prepare Emails
                         </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 5: Automated Task Reminders (3-Day Stale & 24-Hour Deadline) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="racing-accent-bar h-1.5"></div>
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-gray-800"><i class="fa-solid fa-bell text-accent_orange mr-2"></i>Automated Task Email Reminders</h2>
+                            <p class="text-xs text-gray-500">Automatically checks every 15 minutes for tasks untouched for 3+ days or due within 24 hours. Archived members are never emailed.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="auto-reminder-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Auto-Check Active</span>
+                            <button type="button" onclick="runManualAutoCheck()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
+                                <i class="fa-solid fa-magnifying-glass-chart mr-1"></i>Check Now
+                            </button>
+                            <button type="button" onclick="saveTaskEmailSettings()" class="px-3.5 py-1.5 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs transition shadow-sm">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i>Save Templates
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Optional Silent Auto-Send Relay URL -->
+                    <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="admin-email-relay-url" class="text-xs font-bold text-gray-700 uppercase">
+                                <i class="fa-solid fa-bolt text-accent_cyan mr-1"></i>Auto-Send Email Relay URL <span class="text-gray-400 font-normal normal-case">(Optional — Google Apps Script or Webhook for silent background sending)</span>
+                            </label>
+                            <span class="text-[11px] text-gray-500">Last auto-check: <strong id="admin-last-autocheck" class="text-gray-700">Not run yet</strong></span>
+                        </div>
+                        <input type="url" id="admin-email-relay-url" placeholder="https://script.google.com/macros/s/.../exec (leave blank to use Force Send mailto links)" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-primary">
+                        <p class="text-[11px] text-gray-500">Placeholders you can use in either template: <code class="bg-gray-200/70 px-1 rounded">{{taskTitle}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{subteam}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{deadline}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{assignees}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{daysStale}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{hoursLeft}}</code></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- 3-Day Stale Task Email Card -->
+                        <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-xs font-extrabold text-amber-900 uppercase"><i class="fa-solid fa-hourglass-half mr-1 text-accent_orange"></i>3-Day Stale Task Email</h3>
+                                        <span id="stale-task-count-badge" class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-black">0 flagged</span>
+                                    </div>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-gray-700">
+                                        <input type="checkbox" id="toggle-auto-stale" checked class="rounded border-gray-300 text-primary focus:ring-primary">
+                                        <span>Auto-Send</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label for="stale-email-subject" class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Subject</label>
+                                    <input type="text" id="stale-email-subject" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">
+                                </div>
+                                <div>
+                                    <label for="stale-email-body" class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Email Body</label>
+                                    <textarea id="stale-email-body" rows="4" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary"></textarea>
+                                </div>
+                                <div id="stale-tasks-preview" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/80">
+                                <span class="text-[11px] text-gray-500">Last sent: <strong id="stale-last-sent" class="text-gray-700">Never</strong></span>
+                                <button type="button" onclick="forceSendTaskReminders('stale')" class="px-3.5 py-2 bg-accent_orange hover:bg-orange-600 text-white font-bold rounded-xl text-xs transition shadow-sm">
+                                    <i class="fa-solid fa-paper-plane mr-1"></i>Force Send Stale Emails
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 24-Hour Deadline Email Card -->
+                        <div class="p-4 rounded-xl bg-red-50/50 border border-red-200 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-xs font-extrabold text-red-900 uppercase"><i class="fa-solid fa-clock mr-1 text-red-600"></i>24-Hour Deadline Email</h3>
+                                        <span id="deadline-task-count-badge" class="px-2 py-0.5 rounded-full bg-red-200/80 text-red-900 text-[10px] font-black">0 flagged</span>
+                                    </div>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-gray-700">
+                                        <input type="checkbox" id="toggle-auto-deadline" checked class="rounded border-gray-300 text-primary focus:ring-primary">
+                                        <span>Auto-Send</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label for="deadline-email-subject" class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Subject</label>
+                                    <input type="text" id="deadline-email-subject" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">
+                                </div>
+                                <div>
+                                    <label for="deadline-email-body" class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Email Body</label>
+                                    <textarea id="deadline-email-body" rows="4" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary"></textarea>
+                                </div>
+                                <div id="deadline-tasks-preview" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-red-200/80">
+                                <span class="text-[11px] text-gray-500">Last sent: <strong id="deadline-last-sent" class="text-gray-700">Never</strong></span>
+                                <button type="button" onclick="forceSendTaskReminders('deadline')" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
+                                    <i class="fa-solid fa-paper-plane mr-1"></i>Force Send 24h Emails
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -956,22 +1054,53 @@ let state = {
     meetings: []
 };
 
+const STORAGE_KEY_EMAIL_SETTINGS = 'slipstream_11727_email_automation_v1';
+
+const DEFAULT_EMAIL_SETTINGS = {
+    emailRelayUrl: '',
+    autoSendStale: true,
+    staleSubject: 'FRC 11727 SlipStream — Stale Task Reminder: {{taskTitle}}',
+    staleBody: 'Hi {{assignees}},\n\nYour {{subteam}} task "{{taskTitle}}" has not been updated in {{daysStale}} day(s). Please update its status on the Kanban board or log any blockers so the team can help!\n\nDeadline: {{deadline}}\n\n— FRC 11727 SlipStream',
+    autoSendDeadline: true,
+    deadlineSubject: 'FRC 11727 SlipStream — 24-Hour Deadline Alert: {{taskTitle}}',
+    deadlineBody: 'Hi {{assignees}},\n\nReminder: Your {{subteam}} task "{{taskTitle}}" is due in {{hoursLeft}} hour(s) ({{deadline}}). Please wrap up your progress or notify your subteam lead if you need support.\n\n— FRC 11727 SlipStream',
+    lastAutoCheckAt: null,
+    lastStaleRunAt: null,
+    lastDeadlineRunAt: null
+};
+
+let emailSettings = loadLocalEmailSettings();
+
 let currentUser = null;
 let isAdmin = false;
 let activeTab = 'dashboard';
 let activeSheetEditorTab = 'Profiles';
-let lastSyncTimestamp = null;
-let pendingLogPhotos = [];
-let selectedMentorSignupSubteams = new Set(['Mechanical']);
+let selectedMentorSignupSubteams = new Set([SUBTEAMS[0]]);
 let selectedMeetingSubteams = new Set(SUBTEAMS);
 let selectedMeetingMentors = new Set();
-let draggedTaskId = null;
+let pendingLogPhotos = [];
+let lastSyncTimestamp = null;
 let seededDefaultProject = false;
 let confirmResolver = null;
+let draggedTaskId = null;
 
 // ============================================================
-// GENERAL UTILITY HELPERS
+// UTILITY HELPERS
 // ============================================================
+function loadLocalEmailSettings() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_EMAIL_SETTINGS);
+        if (raw) return { ...DEFAULT_EMAIL_SETTINGS, ...JSON.parse(raw) };
+    } catch (e) {}
+    return { ...DEFAULT_EMAIL_SETTINGS };
+}
+
+function saveLocalEmailSettings() {
+    try {
+        localStorage.setItem(STORAGE_KEY_EMAIL_SETTINGS, JSON.stringify(emailSettings));
+    } catch (e) {}
+}
+
 function generateId(prefix = 'id') {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -994,13 +1123,16 @@ function escapeHtml(str) {
 }
 
 function escapeJsAttr(str) {
-    return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
 }
 
-function normalizeSubteam(val) {
-    const trimmed = String(val || '').trim();
-    const match = SUBTEAMS.find(s => s.toLowerCase() === trimmed.toLowerCase());
-    return match || trimmed || SUBTEAMS[0];
+function normalizeSubteam(sub) {
+    if (!sub) return SUBTEAMS[0];
+    const found = SUBTEAMS.find(s => s.toLowerCase() === String(sub).trim().toLowerCase());
+    return found || String(sub).trim();
 }
 
 function getPersonSubteams(person) {
@@ -1017,25 +1149,43 @@ function formatPersonSubteams(person) {
 }
 
 function personInSubteam(person, subteam) {
-    const target = normalizeSubteam(subteam);
-    return getPersonSubteams(person).includes(target);
+    if (!subteam || subteam === 'all') return true;
+    return getPersonSubteams(person).includes(subteam);
 }
 
+function downloadCSV(filename, headers, rows) {
+    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const lines = [headers.map(escapeCell).join(',')];
+    rows.forEach(r => lines.push(r.map(escapeCell).join(',')));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// MODALS (CONFIRM & MESSAGE)
+// ============================================================
 function showConfirm(title, body) {
-    return new Promise(resolve => {
+    document.getElementById('confirm-modal-title').textContent = title;
+    document.getElementById('confirm-modal-body').textContent = body;
+    const modal = document.getElementById('confirm-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    return new Promise((resolve) => {
         confirmResolver = resolve;
-        document.getElementById('confirm-modal-title').textContent = title;
-        document.getElementById('confirm-modal-body').textContent = body;
-        const m = document.getElementById('confirm-modal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
     });
 }
 
 function closeConfirm(result) {
-    const m = document.getElementById('confirm-modal');
-    m.classList.add('hidden');
-    m.classList.remove('flex');
+    const modal = document.getElementById('confirm-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
     if (confirmResolver) {
         const res = confirmResolver;
         confirmResolver = null;
@@ -1051,62 +1201,51 @@ function showMessage(title, body, isHtml = false) {
     } else {
         bodyEl.textContent = body;
     }
-    const m = document.getElementById('message-modal');
-    m.classList.remove('hidden');
-    m.classList.add('flex');
+    const modal = document.getElementById('message-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 }
 
 window.closeMessageModal = () => {
-    const m = document.getElementById('message-modal');
-    m.classList.add('hidden');
-    m.classList.remove('flex');
+    const modal = document.getElementById('message-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
 };
 
-function copyTextToClipboard(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-    } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-    }
-}
-
 // ============================================================
-// FIREBASE FIRESTORE REAL-TIME SYNC ENGINE
+// FIREBASE FIRESTORE SYNC ENGINE
 // ============================================================
-function setSyncUiStatus(status, labelText) {
+function setSyncUiStatus(status, label) {
     const navDot = document.getElementById('sync-status-dot');
     const navText = document.getElementById('sync-status-text');
-    const spinIcon = document.getElementById('sync-spin-icon');
     const authDot = document.getElementById('auth-sync-dot');
     const authLabel = document.getElementById('auth-sync-label');
     const adminBadge = document.getElementById('admin-sync-badge');
+    const spinIcon = document.getElementById('sync-spin-icon');
 
-    const dotMap = {
-        syncing: 'bg-amber-400 animate-pulse',
-        synced: 'bg-emerald-400',
-        error: 'bg-red-500'
-    };
-    const badgeMap = {
-        syncing: 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold',
-        synced: 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold',
-        error: 'px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold'
-    };
+    if (navText) navText.textContent = label;
+    if (authLabel) authLabel.textContent = status === 'synced' ? 'Connected to Firebase Firestore' : label;
 
-    if (navDot) navDot.className = `w-2 h-2 rounded-full ${dotMap[status] || dotMap.syncing}`;
-    if (navText) navText.textContent = labelText;
-    if (spinIcon) spinIcon.classList.toggle('fa-spin', status === 'syncing');
-    if (authDot) authDot.className = `w-2 h-2 rounded-full ${dotMap[status] || dotMap.syncing}`;
-    if (authLabel) authLabel.textContent = status === 'synced'
-        ? 'Connected to Firebase Firestore (Live)'
-        : labelText;
+    const dotClass = status === 'synced'
+        ? 'w-2 h-2 rounded-full bg-emerald-400'
+        : status === 'error'
+            ? 'w-2 h-2 rounded-full bg-red-500'
+            : 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+
+    if (navDot) navDot.className = dotClass;
+    if (authDot) authDot.className = dotClass;
+
+    if (spinIcon) {
+        spinIcon.classList.toggle('fa-spin', status === 'syncing');
+    }
+
     if (adminBadge) {
-        adminBadge.className = badgeMap[status] || badgeMap.syncing;
-        adminBadge.textContent = labelText;
+        adminBadge.textContent = label;
+        adminBadge.className = status === 'synced'
+            ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold'
+            : status === 'error'
+                ? 'px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-bold'
+                : 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold';
     }
 
     const lastSyncEl = document.getElementById('admin-last-sync');
@@ -1115,17 +1254,85 @@ function setSyncUiStatus(status, labelText) {
     }
 }
 
-function getCollectionNameForSheet(sheet) {
-    const map = {
-        Profiles: 'students',
-        Projects: 'projects',
-        Tasks: 'tasks',
-        Logs: 'logs',
-        MentorLogs: 'mentorLogs',
-        Meetings: 'meetings'
-    };
-    return map[sheet] || null;
+async function pushToCloud(action, payload, options = {}) {
+    try {
+        setSyncUiStatus('syncing', 'Saving...');
+        switch (action) {
+            case 'createStudent':
+            case 'updateStudent':
+                await setDoc(doc(db, 'students', payload.id), payload, { merge: true });
+                break;
+            case 'createProject':
+            case 'updateProject':
+                await setDoc(doc(db, 'projects', payload.id), payload, { merge: true });
+                break;
+            case 'deleteProject':
+                await deleteDoc(doc(db, 'projects', payload.id));
+                break;
+            case 'createTask':
+            case 'updateTask':
+                await setDoc(doc(db, 'tasks', payload.id), payload, { merge: true });
+                break;
+            case 'deleteTask':
+                await deleteDoc(doc(db, 'tasks', payload.id));
+                break;
+            case 'createLog':
+            case 'updateLog':
+                await setDoc(doc(db, 'logs', payload.id), payload, { merge: true });
+                break;
+            case 'deleteLog':
+                await deleteDoc(doc(db, 'logs', payload.id));
+                break;
+            case 'createMentorLog':
+            case 'updateMentorLog':
+                await setDoc(doc(db, 'mentorLogs', payload.id), payload, { merge: true });
+                break;
+            case 'deleteMentorLog':
+                await deleteDoc(doc(db, 'mentorLogs', payload.id));
+                break;
+            case 'recordMeeting':
+            case 'updateMeeting':
+                await setDoc(doc(db, 'meetings', payload.id), payload, { merge: true });
+                break;
+            case 'deleteMeeting':
+                await deleteDoc(doc(db, 'meetings', payload.id));
+                break;
+        }
+        lastSyncTimestamp = new Date();
+        setSyncUiStatus('synced', 'Live Sync');
+    } catch (err) {
+        console.error(`Firestore ${action} error:`, err);
+        setSyncUiStatus('error', 'Sync Error');
+        if (options.showErrors !== false) {
+            showMessage('Firebase Sync Notice', `Could not save to Firestore (${err.message}). Make sure your Firestore Rules are published.`);
+        }
+    }
 }
+
+window.forceSaveAndSync = async (manual = false) => {
+    setSyncUiStatus('syncing', 'Refreshing...');
+    const collections = ['students', 'projects', 'tasks', 'logs', 'mentorLogs', 'meetings'];
+    const results = await Promise.allSettled(
+        collections.map(async (colName) => {
+            const snap = await getDocs(collection(db, colName));
+            state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        })
+    );
+    const anySuccess = results.some(r => r.status === 'fulfilled');
+    if (anySuccess) {
+        lastSyncTimestamp = new Date();
+        setSyncUiStatus('synced', 'Live Sync');
+        renderAll();
+        if (manual) {
+            showMessage('Firebase Synced', 'All collections have been refreshed from Firebase Firestore.');
+        }
+    } else {
+        setSyncUiStatus('error', 'Sync Error');
+        if (manual) {
+            showMessage('Sync Error', 'Unable to reach Firebase Firestore. Check your internet connection and Firestore Rules.');
+        }
+    }
+};
 
 function startFirestoreListeners() {
     setSyncUiStatus('syncing', 'Connecting...');
@@ -1167,103 +1374,34 @@ function startFirestoreListeners() {
             }
         );
     });
-}
 
-async function pushToCloud(action, payload, options = {}) {
-    setSyncUiStatus('syncing', 'Saving...');
-    try {
-        if (action === 'createStudent' || action === 'updateStudent') {
-            await setDoc(doc(db, 'students', payload.id), payload, { merge: true });
-        } else if (action === 'createProject' || action === 'updateProject') {
-            await setDoc(doc(db, 'projects', payload.id), payload, { merge: true });
-        } else if (action === 'deleteProject') {
-            await deleteDoc(doc(db, 'projects', payload.id));
-        } else if (action === 'createTask' || action === 'updateTask') {
-            await setDoc(doc(db, 'tasks', payload.id), payload, { merge: true });
-        } else if (action === 'deleteTask') {
-            await deleteDoc(doc(db, 'tasks', payload.id));
-        } else if (action === 'createLog' || action === 'updateLog') {
-            await setDoc(doc(db, 'logs', payload.id), payload, { merge: true });
-        } else if (action === 'deleteLog') {
-            await deleteDoc(doc(db, 'logs', payload.id));
-        } else if (action === 'createMentorLog' || action === 'updateMentorLog') {
-            await setDoc(doc(db, 'mentorLogs', payload.id), payload, { merge: true });
-        } else if (action === 'deleteMentorLog') {
-            await deleteDoc(doc(db, 'mentorLogs', payload.id));
-        } else if (action === 'recordMeeting' || action === 'updateMeeting') {
-            await setDoc(doc(db, 'meetings', payload.id), payload, { merge: true });
-        } else if (action === 'deleteMeeting') {
-            await deleteDoc(doc(db, 'meetings', payload.id));
-        } else if (action === 'sheetCellEdit' || action === 'sheetAddRow') {
-            const colName = getCollectionNameForSheet(payload.sheet);
-            if (colName && payload.row && payload.row.id) {
-                await setDoc(doc(db, colName, payload.row.id), payload.row, { merge: true });
+    // Listen for shared Admin Email Automation settings in Firestore
+    onSnapshot(
+        doc(db, 'settings', 'emailAutomation'),
+        (snap) => {
+            if (snap.exists()) {
+                emailSettings = { ...DEFAULT_EMAIL_SETTINGS, ...snap.data() };
+                saveLocalEmailSettings();
+                if (activeTab === 'admin' && isAdmin) renderAdminTaskReminders();
             }
-        } else if (action === 'sheetDeleteRow') {
-            const colName = getCollectionNameForSheet(payload.sheet);
-            if (colName && colName !== 'students' && payload.id) {
-                await deleteDoc(doc(db, colName, payload.id));
-            }
+        },
+        (err) => {
+            console.warn('Email settings Firestore notice (using local fallback):', err.message);
         }
-
-        lastSyncTimestamp = new Date();
-        setSyncUiStatus('synced', 'Live Sync');
-        return { status: 'success' };
-    } catch (err) {
-        console.warn('Firestore write notice:', err.message);
-        setSyncUiStatus('error', 'Save Error');
-        if (options.showErrors !== false) {
-            showMessage('Database Save Error', `Could not save to Firebase Firestore: ${err.message}`);
-        }
-        return null;
-    }
+    );
 }
-
-window.forceSaveAndSync = async (manual = false) => {
-    setSyncUiStatus('syncing', 'Syncing...');
-    const collections = ['students', 'projects', 'tasks', 'logs', 'mentorLogs', 'meetings'];
-    const results = await Promise.allSettled(collections.map(async colName => {
-        const snap = await getDocs(collection(db, colName));
-        const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (colName === 'projects' && items.length === 0) return colName;
-        state[colName] = items;
-        return colName;
-    }));
-
-    const succeeded = results.filter(r => r.status === 'fulfilled').length;
-    const failedCols = results
-        .map((r, i) => r.status === 'rejected' ? collections[i] : null)
-        .filter(Boolean);
-
-    if (succeeded > 0) {
-        lastSyncTimestamp = new Date();
-        setSyncUiStatus('synced', 'Live Sync');
-        renderAll();
-        if (manual) {
-            const extra = failedCols.length
-                ? ` Note: Add Firestore Rules for "${failedCols.join(', ')}" in Firebase Console to enable syncing those collections.`
-                : '';
-            showMessage('Synced with Firebase', `Refreshed ${succeeded} of ${collections.length} collections from Firebase Firestore.${extra}`);
-        }
-    } else {
-        setSyncUiStatus('error', 'Sync Error');
-        if (manual) {
-            showMessage('Sync Error', 'Could not reach Firebase Firestore. Please check your Firestore Security Rules.');
-        }
-    }
-};
 
 // ============================================================
-// AUTHENTICATION (SIGN IN / SIGN UP / EDIT PROFILE)
+// AUTHENTICATION & NAVIGATION
 // ============================================================
 function showAuthError(msg) {
     const box = document.getElementById('auth-error');
-    const text = document.getElementById('auth-error-text');
+    const txt = document.getElementById('auth-error-text');
     if (!msg) {
         box.classList.add('hidden');
         return;
     }
-    text.textContent = msg;
+    txt.textContent = msg;
     box.classList.remove('hidden');
 }
 
@@ -1275,13 +1413,12 @@ window.switchAuthMode = (mode) => {
 
     const tabIn = document.getElementById('tab-signin');
     const tabUp = document.getElementById('tab-signup');
-    if (isSignIn) {
-        tabIn.className = 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition';
-        tabUp.className = 'flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition';
-    } else {
-        tabUp.className = 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition';
-        tabIn.className = 'flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition';
-    }
+    tabIn.className = isSignIn
+        ? 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition'
+        : 'flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition';
+    tabUp.className = !isSignIn
+        ? 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition'
+        : 'flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition';
 };
 
 window.toggleSignupCompanyField = () => {
@@ -1290,12 +1427,13 @@ window.toggleSignupCompanyField = () => {
     document.getElementById('signup-company-wrapper').classList.toggle('hidden', !isMentor);
     document.getElementById('signup-subteam-single-wrap').classList.toggle('hidden', isMentor);
     document.getElementById('signup-subteams-multi-wrap').classList.toggle('hidden', !isMentor);
+    if (isMentor) renderSignupMentorPills();
 };
 
 function renderSignupMentorPills() {
-    const box = document.getElementById('signup-mentor-subteam-pills');
-    if (!box) return;
-    box.innerHTML = SUBTEAMS.map(sub => {
+    const wrap = document.getElementById('signup-mentor-subteam-pills');
+    if (!wrap) return;
+    wrap.innerHTML = SUBTEAMS.map(sub => {
         const active = selectedMentorSignupSubteams.has(sub);
         const cls = active
             ? 'bg-accent_cyan text-white border-accent_cyan'
@@ -1318,21 +1456,36 @@ window.toggleSignupMentorSubteam = (sub) => {
 };
 
 function populateQuickSelectRoster() {
+    const wrap = document.getElementById('quick-select-wrapper');
     const sel = document.getElementById('signin-quick-select');
-    const wrapper = document.getElementById('quick-select-wrapper');
-    if (!sel) return;
-    const active = state.students.filter(s => !s.archived);
-    if (wrapper) wrapper.classList.toggle('hidden', active.length === 0);
-    sel.innerHTML = `<option value="">-- Choose from roster --</option>` + active.map(s =>
-        `<option value="${escapeHtml(s.email)}">${escapeHtml(s.name)} (${s.role === 'mentor' ? 'Mentor' : formatPersonSubteams(s)})</option>`
-    ).join('');
+    if (!wrap || !sel) return;
+    const active = state.students.filter(s => !s.archived).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    if (!active.length) {
+        wrap.classList.add('hidden');
+        return;
+    }
+    wrap.classList.remove('hidden');
+    sel.innerHTML = `<option value="">-- Choose from roster --</option>` + active.map(s => `
+        <option value="${escapeHtml(s.email)}">${escapeHtml(s.name)} (${s.role === 'mentor' ? 'Mentor' : formatPersonSubteams(s)})</option>
+    `).join('');
 }
 
 window.handleQuickSelect = (val) => {
-    if (val) {
-        document.getElementById('signin-email').value = val;
-    }
+    if (val) document.getElementById('signin-email').value = val;
 };
+
+function updateRoleBasedUi() {
+    const isMentor = currentUser && currentUser.role === 'mentor';
+    const navLogBtn = document.getElementById('nav-log-hours-btn');
+    const dashLogBtn = document.getElementById('dash-log-hours-btn');
+    const mentorNotice = document.getElementById('mentor-log-blocked-notice');
+    const studentFormWrap = document.getElementById('student-log-form-wrap');
+
+    if (navLogBtn) navLogBtn.classList.toggle('hidden', !!isMentor);
+    if (dashLogBtn) dashLogBtn.classList.toggle('hidden', !!isMentor);
+    if (mentorNotice) mentorNotice.classList.toggle('hidden', !isMentor);
+    if (studentFormWrap) studentFormWrap.classList.toggle('hidden', !!isMentor);
+}
 
 function enterWorkspace(user) {
     currentUser = user;
@@ -1340,7 +1493,10 @@ function enterWorkspace(user) {
     const app = document.getElementById('app-content');
     app.classList.remove('hidden');
     app.classList.add('flex');
-    renderAll();
+    document.getElementById('nav-user-name').textContent = user.name;
+    document.getElementById('dash-user-name').textContent = user.name.split(' ')[0];
+    updateRoleBasedUi();
+    updateAdminNavState();
     switchTab('dashboard');
 }
 
@@ -1352,72 +1508,35 @@ window.logout = () => {
     app.classList.add('hidden');
     app.classList.remove('flex');
     document.getElementById('auth-screen').classList.remove('hidden');
+    document.getElementById('signin-form').reset();
     populateQuickSelectRoster();
 };
 
-window.openEditProfileModal = () => {
-    if (!currentUser) return;
-    document.getElementById('edit-prof-name').value = currentUser.name || '';
-    document.getElementById('edit-prof-email').value = currentUser.email || '';
-    document.getElementById('edit-prof-company').value = currentUser.company || '';
-    document.getElementById('edit-prof-company-wrap').classList.toggle('hidden', currentUser.role !== 'mentor');
-
-    const sel = document.getElementById('edit-prof-subteam');
-    sel.innerHTML = SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-    sel.value = getPersonSubteams(currentUser)[0] || SUBTEAMS[0];
-
-    const m = document.getElementById('edit-profile-modal');
-    m.classList.remove('hidden');
-    m.classList.add('flex');
-};
-
-window.closeEditProfileModal = () => {
-    const m = document.getElementById('edit-profile-modal');
-    m.classList.add('hidden');
-    m.classList.remove('flex');
-};
-
-// ============================================================
-// NAVIGATION & ADMIN PASSCODE
-// ============================================================
 window.switchTab = (tabName) => {
     if (tabName === 'admin' && !isAdmin) {
         openAdminLogin();
         return;
     }
     activeTab = tabName;
-    document.querySelectorAll('.tab-content').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     const target = document.getElementById(`view-${tabName}`);
     if (target) target.classList.add('active');
 
     document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        const isCurrent = btn.getAttribute('data-tab') === tabName;
-        btn.classList.toggle('bg-white/20', isCurrent);
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-white/20', active);
     });
 
     if (tabName === 'dashboard') renderDashboard();
     if (tabName === 'kanban') renderKanban();
     if (tabName === 'log') {
-        updateRoleLogPermissions();
-        if (currentUser?.role !== 'mentor') populateLogFormSelectors();
+        updateRoleBasedUi();
+        populateLogFormSelectors();
     }
     if (tabName === 'recaps') generateRecap();
     if (tabName === 'student') renderLeaderboardSection();
     if (tabName === 'admin') renderAdmin();
 };
-
-function updateRoleLogPermissions() {
-    const isMentor = currentUser?.role === 'mentor';
-    const navBtn = document.getElementById('nav-log-hours-btn');
-    const dashBtn = document.getElementById('dash-log-hours-btn');
-    const mentorNotice = document.getElementById('mentor-log-blocked-notice');
-    const studentWrap = document.getElementById('student-log-form-wrap');
-
-    if (navBtn) navBtn.classList.toggle('hidden', isMentor);
-    if (dashBtn) dashBtn.classList.toggle('hidden', isMentor);
-    if (mentorNotice) mentorNotice.classList.toggle('hidden', !isMentor);
-    if (studentWrap) studentWrap.classList.toggle('hidden', isMentor);
-}
 
 function updateAdminNavState() {
     document.getElementById('nav-admin-btn').classList.toggle('hidden', !isAdmin);
@@ -1445,119 +1564,143 @@ window.adminLogout = () => {
 };
 
 // ============================================================
+// EDIT PROFILE MODAL
+// ============================================================
+window.openEditProfileModal = () => {
+    if (!currentUser) return;
+    document.getElementById('edit-prof-name').value = currentUser.name || '';
+    document.getElementById('edit-prof-email').value = currentUser.email || '';
+    const compWrap = document.getElementById('edit-prof-company-wrap');
+    compWrap.classList.toggle('hidden', currentUser.role !== 'mentor');
+    document.getElementById('edit-prof-company').value = currentUser.company || '';
+    const subSel = document.getElementById('edit-prof-subteam');
+    subSel.innerHTML = SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    subSel.value = getPersonSubteams(currentUser)[0] || SUBTEAMS[0];
+
+    const m = document.getElementById('edit-profile-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+};
+
+window.closeEditProfileModal = () => {
+    const m = document.getElementById('edit-profile-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+};
+
+// ============================================================
 // DASHBOARD VIEW
 // ============================================================
 function renderDashboard() {
-    updateRoleLogPermissions();
     if (currentUser) {
         document.getElementById('nav-user-name').textContent = currentUser.name;
         document.getElementById('dash-user-name').textContent = currentUser.name.split(' ')[0];
+        updateRoleBasedUi();
     }
 
     const totalHours = state.logs.reduce((sum, l) => sum + (parseFloat(l.hours) || 0), 0);
     const openTasks = state.tasks.filter(t => !t.archived && t.status !== 'done').length;
-
     document.getElementById('stat-hours').textContent = totalHours.toFixed(1);
     document.getElementById('stat-projects').textContent = state.projects.length;
     document.getElementById('stat-tasks').textContent = openTasks;
 
     const myTasksEl = document.getElementById('dash-my-tasks');
-    const myTasks = state.tasks.filter(t =>
-        !t.archived && t.status !== 'done' && currentUser && (t.assignees || []).includes(currentUser.id)
-    );
-    myTasksEl.innerHTML = myTasks.length ? myTasks.map(t => `
-        <div onclick="openTaskModal('${escapeJsAttr(t.id)}')" class="p-3.5 rounded-xl bg-gray-50 hover:bg-blue-50/60 border border-gray-200 flex items-center justify-between gap-2 cursor-pointer transition">
-            <div>
-                <p class="text-sm font-bold text-gray-800">${escapeHtml(t.title)}</p>
-                <p class="text-xs text-gray-500">${escapeHtml(t.subteam)} ${t.deadline ? `&bull; Due ${escapeHtml(t.deadline)}` : ''}</p>
+    const myTasks = currentUser
+        ? state.tasks.filter(t => !t.archived && t.status !== 'done' && (t.assignees || []).includes(currentUser.id))
+        : [];
+
+    myTasksEl.innerHTML = myTasks.length ? myTasks.slice(0, 6).map(t => `
+        <div onclick="openTaskModal('${escapeJsAttr(t.id)}')" class="p-3 rounded-xl bg-gray-50 hover:bg-blue-50/60 border border-gray-200 cursor-pointer transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="font-bold text-sm text-gray-800 truncate">${escapeHtml(t.title)}</p>
+                <p class="text-xs text-gray-500">${escapeHtml(t.subteam || 'Team')}${t.deadline ? ` &bull; Due ${escapeHtml(t.deadline)}` : ''}</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${t.status === 'in_progress' ? 'bg-blue-100 text-primary' : 'bg-gray-200 text-gray-700'}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${t.status === 'in_progress' ? 'bg-blue-100 text-primary' : 'bg-gray-200 text-gray-700'}">
                 ${t.status === 'in_progress' ? 'In Progress' : 'To Do'}
             </span>
         </div>
-    `).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No open tasks assigned to you right now.</p>`;
+    `).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No open tasks assigned to you yet.</p>`;
 
-    const recentEl = document.getElementById('dash-recent-logs');
-    const recentLogs = [...state.logs].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
-    recentEl.innerHTML = recentLogs.length ? recentLogs.map(l => {
+    const recentLogsEl = document.getElementById('dash-recent-logs');
+    const sortedLogs = [...state.logs].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+    recentLogsEl.innerHTML = sortedLogs.length ? sortedLogs.slice(0, 6).map(l => {
         const st = state.students.find(s => s.id === l.studentId);
-        const name = st ? st.name : (l.studentName || 'Member');
+        const name = st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (l.studentName || 'Member');
         return `
-            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-gray-800">${escapeHtml(name)} <span class="text-gray-400 font-normal">&bull; ${escapeHtml(l.subteam || '')}</span></span>
-                    <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold">${(parseFloat(l.hours) || 0).toFixed(2)}h</span>
+            <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="font-bold text-xs text-gray-800">${escapeHtml(name)} <span class="font-normal text-gray-500">&bull; ${escapeHtml(l.date || '')}</span></p>
+                    <p class="text-xs text-gray-600 line-clamp-2 mt-0.5">${escapeHtml(l.description || '')}</p>
                 </div>
-                <p class="text-xs text-gray-600 line-clamp-2">${escapeHtml(l.description)}</p>
-                <p class="text-[11px] text-gray-400">${escapeHtml(l.date)}</p>
+                <span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold shrink-0">${(parseFloat(l.hours) || 0).toFixed(1)}h</span>
             </div>
         `;
-    }).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No build hours logged yet. Click "+ Log Hours" to start.</p>`;
+    }).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No build hours logged yet.</p>`;
 }
 
 // ============================================================
 // KANBAN VIEW & TASK MODAL
 // ============================================================
-function populateKanbanProjectSelect() {
-    const sel = document.getElementById('kanban-project-select');
-    if (!sel) return;
-    const prev = sel.value;
-    sel.innerHTML = `<option value="all">All Projects</option>` + state.projects.map(p =>
+function renderKanban() {
+    const projSel = document.getElementById('kanban-project-select');
+    const prevVal = projSel.value || 'all';
+    projSel.innerHTML = `<option value="all">All Projects</option>` + state.projects.map(p =>
         `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
     ).join('');
-    if (prev && [...sel.options].some(o => o.value === prev)) {
-        sel.value = prev;
-    }
-}
+    projSel.value = state.projects.some(p => p.id === prevVal) ? prevVal : 'all';
 
-window.renderKanban = () => {
-    populateKanbanProjectSelect();
-    const projFilter = document.getElementById('kanban-project-select')?.value || 'all';
-    const activeTasks = state.tasks.filter(t => !t.archived && (projFilter === 'all' || t.projectId === projFilter));
+    const selectedProj = projSel.value;
+    const activeTasks = state.tasks.filter(t => !t.archived && (selectedProj === 'all' || t.projectId === selectedProj));
 
-    ['todo', 'in_progress', 'done'].forEach(status => {
-        const items = activeTasks.filter(t => t.status === status);
-        document.getElementById(`count-${status}`).textContent = items.length;
-        const listEl = document.getElementById(`list-${status}`);
-        listEl.innerHTML = items.length ? items.map(t => {
-            const names = (t.assignees || []).map(id => state.students.find(s => s.id === id)?.name).filter(Boolean);
+    ['todo', 'in_progress', 'done'].forEach(col => {
+        const list = activeTasks.filter(t => (t.status || 'todo') === col);
+        document.getElementById(`count-${col}`).textContent = list.length;
+        const container = document.getElementById(`list-${col}`);
+
+        container.innerHTML = list.length ? list.map(t => {
+            const assignees = (t.assignees || [])
+                .map(id => state.students.find(s => s.id === id))
+                .filter(Boolean)
+                .map(s => s.name);
             return `
-                <div draggable="true" ondragstart="dragStart(event, '${escapeJsAttr(t.id)}')" onclick="openTaskModal('${escapeJsAttr(t.id)}')" class="task-card bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm hover:shadow-md transition space-y-2">
+                <div draggable="true" ondragstart="dragTask(event, '${escapeJsAttr(t.id)}')" onclick="openTaskModal('${escapeJsAttr(t.id)}')" class="task-card bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <h4 class="font-bold text-sm text-gray-800 leading-snug">${escapeHtml(t.title)}</h4>
-                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-primary text-[10px] font-bold shrink-0">${escapeHtml(t.subteam)}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-primary text-[10px] font-bold shrink-0">${escapeHtml(t.subteam || 'Team')}</span>
                     </div>
                     ${t.description ? `<p class="text-xs text-gray-500 line-clamp-2">${escapeHtml(t.description)}</p>` : ''}
-                    <div class="flex items-center justify-between text-[11px] text-gray-400 pt-1 border-t border-gray-100">
-                        <span class="truncate">${names.length ? `<i class="fa-solid fa-user mr-1"></i>${escapeHtml(names.join(', '))}` : 'Unassigned'}</span>
-                        ${t.deadline ? `<span class="shrink-0 font-mono"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(t.deadline)}</span>` : ''}
+                    <div class="flex items-center justify-between text-[11px] text-gray-500 pt-1 border-t border-gray-100">
+                        <span class="truncate max-w-[65%]"><i class="fa-solid fa-user-group mr-1 text-gray-400"></i>${assignees.length ? escapeHtml(assignees.join(', ')) : 'Unassigned'}</span>
+                        ${t.deadline ? `<span class="font-semibold text-gray-600"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(t.deadline)}</span>` : ''}
                     </div>
                 </div>
             `;
-        }).join('') : `<p class="text-xs text-gray-400 italic text-center py-8">Drop tasks here</p>`;
+        }).join('') : `<p class="text-xs text-gray-400 italic text-center py-8">No tasks here</p>`;
     });
-};
+}
 
-window.dragStart = (e, taskId) => {
+window.dragTask = (ev, taskId) => {
     draggedTaskId = taskId;
-    e.dataTransfer.setData('text/plain', taskId);
+    ev.dataTransfer.setData('text/plain', taskId);
 };
 
-window.allowDrop = (e) => {
-    e.preventDefault();
-    e.currentTarget.classList.add('drag-over');
+window.allowDrop = (ev) => {
+    ev.preventDefault();
+    ev.currentTarget.classList.add('drag-over');
 };
 
-window.leaveDrop = (e) => {
-    e.currentTarget.classList.remove('drag-over');
+window.leaveDrop = (ev) => {
+    ev.currentTarget.classList.remove('drag-over');
 };
 
-window.drop = (e, newStatus) => {
-    e.preventDefault();
-    e.currentTarget.classList.remove('drag-over');
-    const id = draggedTaskId || e.dataTransfer.getData('text/plain');
+window.drop = (ev, newStatus) => {
+    ev.preventDefault();
+    ev.currentTarget.classList.remove('drag-over');
+    const id = draggedTaskId || ev.dataTransfer.getData('text/plain');
+    draggedTaskId = null;
     const task = state.tasks.find(t => t.id === id);
-    if (!task) return;
+    if (!task || task.status === newStatus) return;
     task.status = newStatus;
     task.updatedAt = new Date().toISOString();
     pushToCloud('updateTask', task);
@@ -1565,32 +1708,34 @@ window.drop = (e, newStatus) => {
 };
 
 window.openTaskModal = (taskId = null) => {
-    const t = taskId ? state.tasks.find(x => x.id === taskId) : null;
-    document.getElementById('task-modal-title').textContent = t ? 'Edit Task' : 'New Task';
-    document.getElementById('task-id').value = t ? t.id : '';
-    document.getElementById('task-title').value = t ? t.title : '';
-    document.getElementById('task-desc').value = t ? (t.description || '') : '';
-    document.getElementById('task-status').value = t ? t.status : 'todo';
-    document.getElementById('task-deadline').value = t ? (t.deadline || '') : '';
-    document.getElementById('task-edit-actions').classList.toggle('hidden', !t);
+    const task = taskId ? state.tasks.find(t => t.id === taskId) : null;
+    document.getElementById('task-modal-title').textContent = task ? 'Edit Task' : 'New Task';
+    document.getElementById('task-id').value = task ? task.id : '';
+    document.getElementById('task-title').value = task ? task.title : '';
+    document.getElementById('task-desc').value = task ? (task.description || '') : '';
+    document.getElementById('task-status').value = task ? (task.status || 'todo') : 'todo';
+    document.getElementById('task-deadline').value = task ? (task.deadline || '') : '';
 
     const projSel = document.getElementById('task-project');
     projSel.innerHTML = state.projects.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
-    if (t && t.projectId) projSel.value = t.projectId;
+    if (task && task.projectId) projSel.value = task.projectId;
 
     const subSel = document.getElementById('task-subteam');
     subSel.innerHTML = SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-    subSel.value = t ? t.subteam : (currentUser ? getPersonSubteams(currentUser)[0] : SUBTEAMS[0]);
+    subSel.value = task ? (task.subteam || SUBTEAMS[0]) : (currentUser ? getPersonSubteams(currentUser)[0] : SUBTEAMS[0]);
 
-    const selected = new Set(t ? (t.assignees || []) : []);
-    const activeMembers = state.students.filter(s => !s.archived);
-    document.getElementById('task-assignees-box').innerHTML = activeMembers.length ? activeMembers.map(s => `
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-xs cursor-pointer">
-            <input type="checkbox" value="${escapeHtml(s.id)}" class="task-assignee-cb" ${selected.has(s.id) ? 'checked' : ''}>
+    // Archived members are excluded from task assignment
+    const activePeople = state.students.filter(s => !s.archived).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const assignedSet = new Set(task ? (task.assignees || []) : []);
+    const box = document.getElementById('task-assignees-box');
+    box.innerHTML = activePeople.length ? activePeople.map(s => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-xs cursor-pointer hover:border-primary">
+            <input type="checkbox" value="${escapeHtml(s.id)}" ${assignedSet.has(s.id) ? 'checked' : ''} class="task-assignee-cb rounded text-primary focus:ring-primary">
             <span>${escapeHtml(s.name)}</span>
         </label>
-    `).join('') : `<p class="text-xs text-gray-400 italic">No active members yet.</p>`;
+    `).join('') : `<p class="text-xs text-gray-400 italic">No active members registered yet.</p>`;
 
+    document.getElementById('task-edit-actions').classList.toggle('hidden', !task);
     const m = document.getElementById('task-modal');
     m.classList.remove('hidden');
     m.classList.add('flex');
@@ -1604,23 +1749,23 @@ window.closeTaskModal = () => {
 
 window.archiveCurrentTask = async () => {
     const id = document.getElementById('task-id').value;
-    const t = state.tasks.find(x => x.id === id);
-    if (!t) return;
-    t.archived = true;
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    task.archived = true;
+    task.updatedAt = new Date().toISOString();
+    await pushToCloud('updateTask', task);
     closeTaskModal();
-    pushToCloud('updateTask', t);
     renderAll();
 };
 
 window.deleteCurrentTask = async () => {
     const id = document.getElementById('task-id').value;
-    const t = state.tasks.find(x => x.id === id);
-    if (!t) return;
-    const ok = await showConfirm('Delete Task?', `Permanently delete "${t.title}"?`);
+    if (!id) return;
+    const ok = await showConfirm('Delete Task?', 'Permanently remove this task from the board?');
     if (!ok) return;
-    state.tasks = state.tasks.filter(x => x.id !== id);
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    await pushToCloud('deleteTask', { id });
     closeTaskModal();
-    pushToCloud('deleteTask', { id });
     renderAll();
 };
 
@@ -1630,12 +1775,12 @@ window.openArchiveModal = () => {
     listEl.innerHTML = archived.length ? archived.map(t => `
         <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
             <div>
-                <p class="text-sm font-bold text-gray-800">${escapeHtml(t.title)}</p>
-                <p class="text-xs text-gray-500">${escapeHtml(t.subteam)} &bull; ${escapeHtml(t.status)}</p>
+                <p class="font-bold text-sm text-gray-800">${escapeHtml(t.title)}</p>
+                <p class="text-xs text-gray-500">${escapeHtml(t.subteam || 'Team')} &bull; ${escapeHtml(t.status || 'todo')}</p>
             </div>
             <button type="button" onclick="restoreTask('${escapeJsAttr(t.id)}')" class="px-3 py-1.5 bg-primary hover:bg-primary_light text-white rounded-lg text-xs font-bold">Restore</button>
         </div>
-    `).join('') : `<p class="text-center text-gray-400 italic py-6 text-sm">No archived tasks.</p>`;
+    `).join('') : `<p class="text-center text-gray-400 italic py-6">No archived tasks.</p>`;
     const m = document.getElementById('archive-modal');
     m.classList.remove('hidden');
     m.classList.add('flex');
@@ -1647,13 +1792,48 @@ window.closeArchiveModal = () => {
     m.classList.remove('flex');
 };
 
-window.restoreTask = (id) => {
-    const t = state.tasks.find(x => x.id === id);
-    if (!t) return;
-    t.archived = false;
-    pushToCloud('updateTask', t);
+window.restoreTask = async (id) => {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    task.archived = false;
+    task.updatedAt = new Date().toISOString();
+    await pushToCloud('updateTask', task);
     openArchiveModal();
     renderAll();
+};
+
+window.exportTasksCSV = () => {
+    const headers = ['Title', 'Project', 'Subteam', 'Status', 'Deadline', 'Assignees', 'Description'];
+    const rows = state.tasks.filter(t => !t.archived).map(t => {
+        const proj = state.projects.find(p => p.id === t.projectId)?.name || '';
+        const names = (t.assignees || []).map(id => state.students.find(s => s.id === id)?.name).filter(Boolean).join('; ');
+        return [t.title, proj, t.subteam, t.status, t.deadline || '', names, t.description || ''];
+    });
+    downloadCSV(`SlipStream_11727_Tasks_${getTodayStr()}.csv`, headers, rows);
+};
+
+window.exportTasksPDF = () => {
+    try {
+        const { jsPDF } = window.jspdf;
+        const docPdf = new jsPDF({ orientation: 'landscape' });
+        docPdf.setFontSize(16);
+        docPdf.text('FRC 11727 SlipStream - Active Tasks', 14, 16);
+        const rows = state.tasks.filter(t => !t.archived).map(t => {
+            const proj = state.projects.find(p => p.id === t.projectId)?.name || '';
+            const names = (t.assignees || []).map(id => state.students.find(s => s.id === id)?.name).filter(Boolean).join(', ');
+            return [t.title, proj, t.subteam || '', t.status || 'todo', t.deadline || '', names];
+        });
+        docPdf.autoTable({
+            startY: 24,
+            head: [['Title', 'Project', 'Subteam', 'Status', 'Deadline', 'Assignees']],
+            body: rows,
+            styles: { fontSize: 9 },
+            headStyles: { fillColor: [15, 43, 91] }
+        });
+        docPdf.save(`SlipStream_11727_Tasks_${getTodayStr()}.pdf`);
+    } catch (err) {
+        showMessage('Export Error', 'PDF library failed to load. Please use CSV export.');
+    }
 };
 
 // ============================================================
@@ -1663,17 +1843,11 @@ function populateLogFormSelectors() {
     const projSel = document.getElementById('log-project');
     if (projSel) {
         const prev = projSel.value;
-        projSel.innerHTML = state.projects.map(p =>
-            `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
-        ).join('');
-        if (prev && [...projSel.options].some(o => o.value === prev)) {
-            projSel.value = prev;
-        }
+        projSel.innerHTML = state.projects.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+        if (prev && state.projects.some(p => p.id === prev)) projSel.value = prev;
     }
     const dateInput = document.getElementById('log-date');
-    if (dateInput && !dateInput.value) {
-        dateInput.value = getTodayStr();
-    }
+    if (dateInput && !dateInput.value) dateInput.value = getTodayStr();
     populateLogTasks();
 }
 
@@ -1683,28 +1857,36 @@ window.populateLogTasks = () => {
     if (!taskSel) return;
     const tasks = state.tasks.filter(t => !t.archived && (!projId || t.projectId === projId));
     taskSel.innerHTML = `<option value="">-- No linked task --</option>` + tasks.map(t =>
-        `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${escapeHtml(t.subteam)})</option>`
+        `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${escapeHtml(t.subteam || 'Team')})</option>`
     ).join('');
 };
 
-function compressImageFile(file, maxWidth = 800, quality = 0.65) {
+function compressImageFile(file, maxDim = 900, quality = 0.65) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = reject;
         reader.onload = (e) => {
             const img = new Image();
-            img.onerror = reject;
             img.onload = () => {
-                const scale = Math.min(1, maxWidth / img.width);
+                let { width, height } = img;
+                if (width > maxDim || height > maxDim) {
+                    if (width > height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
                 const canvas = document.createElement('canvas');
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
                 resolve(canvas.toDataURL('image/jpeg', quality));
             };
+            img.onerror = reject;
             img.src = e.target.result;
         };
+        reader.onerror = reject;
         reader.readAsDataURL(file);
     });
 }
@@ -1714,29 +1896,27 @@ window.handleLogPhotoSelect = async (event) => {
     for (const file of files) {
         try {
             const compressed = await compressImageFile(file);
-            pendingLogPhotos.push({ name: file.name, dataUrl: compressed });
-            renderLogPhotoPreviews();
+            pendingLogPhotos.push(compressed);
         } catch (err) {
-            console.error('Image compression failed:', err);
+            console.warn('Photo compression failed:', err);
         }
     }
     event.target.value = '';
+    renderLogPhotoPreviews();
 };
 
 function renderLogPhotoPreviews() {
     const wrap = document.getElementById('log-photo-previews');
-    const status = document.getElementById('log-photo-status');
+    if (!wrap) return;
     if (!pendingLogPhotos.length) {
         wrap.classList.add('hidden');
         wrap.innerHTML = '';
-        status.textContent = 'Up to 3 photos per log (auto-compressed for fast sync)';
         return;
     }
     wrap.classList.remove('hidden');
-    status.textContent = `${pendingLogPhotos.length} / 3 photo(s) attached`;
-    wrap.innerHTML = pendingLogPhotos.map((p, idx) => `
+    wrap.innerHTML = pendingLogPhotos.map((src, idx) => `
         <div class="relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100">
-            <img src="${p.dataUrl}" alt="Attachment" class="w-full h-full object-cover">
+            <img src="${src}" alt="Attached build photo" class="w-full h-full object-cover">
             <button type="button" onclick="removePendingPhoto(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center hover:bg-red-600">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -1750,66 +1930,298 @@ window.removePendingPhoto = (idx) => {
 };
 
 // ============================================================
-// CSV & PDF EXPORTS (TASKS & ADMIN LOGS)
+// RECAPS VIEW
 // ============================================================
-function downloadCSV(filename, headers, rows) {
-    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-    const csvLines = [headers.map(escapeCsv).join(',')]
-        .concat(rows.map(r => r.map(escapeCsv).join(',')));
-    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+function getFilteredRecapLogs() {
+    const tf = document.getElementById('recap-timeframe')?.value || 'week';
+    const sub = document.getElementById('recap-subteam')?.value || 'all';
+    const now = new Date();
+    const todayStr = getTodayStr();
+
+    return state.logs.filter(l => {
+        const st = state.students.find(s => s.id === l.studentId);
+        const matchesSub = sub === 'all' || (st ? personInSubteam(st, sub) : normalizeSubteam(l.subteam) === sub);
+        if (!matchesSub) return false;
+        if (tf === 'all') return true;
+        if (tf === 'today') return l.date === todayStr;
+        const d = new Date(`${l.date}T12:00:00`);
+        if (Number.isNaN(d.getTime())) return false;
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        if (tf === 'week') return diffDays <= 7;
+        if (tf === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        return true;
+    }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 }
 
-window.exportTasksCSV = () => {
-    const headers = ['Title', 'Project', 'Subteam', 'Status', 'Deadline', 'Assignees', 'Description'];
-    const rows = state.tasks.filter(t => !t.archived).map(t => [
-        t.title,
-        state.projects.find(p => p.id === t.projectId)?.name || '',
-        t.subteam,
-        t.status,
-        t.deadline || '',
-        (t.assignees || []).map(id => state.students.find(s => s.id === id)?.name || '').filter(Boolean).join('; '),
-        t.description || ''
-    ]);
-    downloadCSV(`SlipStream_11727_Tasks_${getTodayStr()}.csv`, headers, rows);
-    showMessage('Tasks Exported', 'Downloaded active Kanban tasks as CSV.');
+window.generateRecap = () => {
+    const container = document.getElementById('recap-content');
+    if (!container) return;
+    const logs = getFilteredRecapLogs();
+    if (!logs.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-400 italic">No logs found for the selected timeframe and subteam.</div>`;
+        return;
+    }
+
+    const totalHrs = logs.reduce((s, l) => s + (parseFloat(l.hours) || 0), 0);
+    const blockers = logs.filter(l => (l.blockers || '').trim());
+
+    container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-gray-200 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase text-gray-500">Recap Summary</p>
+                <p class="text-lg font-black text-gray-800">${logs.length} Log(s) &bull; ${totalHrs.toFixed(2)} Total Hours</p>
+            </div>
+            ${blockers.length ? `<span class="px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold">${blockers.length} Blocker(s) Flagged</span>` : `<span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">No Blockers</span>`}
+        </div>
+        <div class="space-y-3">
+            ${logs.map(l => {
+                const st = state.students.find(s => s.id === l.studentId);
+                const name = st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (l.studentName || 'Member');
+                const proj = state.projects.find(p => p.id === l.projectId)?.name || 'Project';
+                return `
+                    <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-bold text-sm text-gray-800">${escapeHtml(name)}</span>
+                                <span class="text-xs text-gray-500 ml-1">&bull; ${escapeHtml(st ? formatPersonSubteams(st) : normalizeSubteam(l.subteam))} &bull; ${escapeHtml(proj)}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-500">${escapeHtml(l.date || '')}</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold">${(parseFloat(l.hours) || 0).toFixed(2)} hrs</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-700 whitespace-pre-line">${escapeHtml(l.description || '')}</p>
+                        ${l.blockers ? `<p class="text-xs text-red-700 bg-red-50 border border-red-100 px-3 py-2 rounded-xl"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
+                        ${Array.isArray(l.photos) && l.photos.length ? `
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                ${l.photos.map(src => `<img src="${src}" alt="Build photo" class="rounded-xl border border-gray-200 h-28 w-full object-cover">`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
 };
 
-window.exportTasksPDF = () => {
+window.copyRecapSummary = async () => {
+    const logs = getFilteredRecapLogs();
+    if (!logs.length) {
+        showMessage('Nothing to Copy', 'There are no logs in the current filter.');
+        return;
+    }
+    const text = logs.map(l => {
+        const st = state.students.find(s => s.id === l.studentId);
+        const name = st ? st.name : (l.studentName || 'Member');
+        return `[${l.date}] ${name} (${(parseFloat(l.hours) || 0).toFixed(2)}h): ${l.description}${l.blockers ? ` | Blocker: ${l.blockers}` : ''}`;
+    }).join('\n');
     try {
-        const { jsPDF } = window.jspdf;
-        const docPdf = new jsPDF({ orientation: 'landscape' });
-        docPdf.setFontSize(16);
-        docPdf.text('FRC 11727 SlipStream — Kanban Tasks', 14, 16);
-        docPdf.setFontSize(10);
-        docPdf.text(`Generated on ${getTodayStr()}`, 14, 22);
-        const rows = state.tasks.filter(t => !t.archived).map(t => [
-            t.title,
-            t.subteam,
-            t.status,
-            t.deadline || '-',
-            (t.assignees || []).map(id => state.students.find(s => s.id === id)?.name || '').filter(Boolean).join(', ') || 'Unassigned'
-        ]);
-        docPdf.autoTable({
-            startY: 28,
-            head: [['Task', 'Subteam', 'Status', 'Deadline', 'Assignees']],
-            body: rows,
-            styles: { fontSize: 9 },
-            headStyles: { fillColor: [15, 43, 91] }
-        });
-        docPdf.save(`SlipStream_11727_Tasks_${getTodayStr()}.pdf`);
-    } catch (err) {
-        console.error(err);
-        showMessage('Export Error', 'PDF library failed to load. Please try CSV export.');
+        await navigator.clipboard.writeText(text);
+        showMessage('Copied', 'Recap summary copied to your clipboard.');
+    } catch (e) {
+        showMessage('Copy Failed', 'Could not access clipboard automatically.');
     }
 };
+
+// ============================================================
+// LEADERBOARD VIEW & PUBLIC MEETINGS LEADERBOARD
+// ============================================================
+function renderLeaderboardSection() {
+    const subSel = document.getElementById('leaderboard-subteam-select');
+    const prevSub = subSel.value || 'all';
+    subSel.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    subSel.value = prevSub;
+
+    handleLeaderboardSubteamChange();
+    renderPublicMeetingsLeaderboard();
+}
+
+window.handleLeaderboardSubteamChange = () => {
+    const sub = document.getElementById('leaderboard-subteam-select')?.value || 'all';
+    const stuSel = document.getElementById('student-select');
+    const prevStu = stuSel.value || 'all';
+
+    // Include active students + any archived members who have logged hours (so archived logs stay accessible)
+    const loggedIds = new Set(state.logs.map(l => l.studentId));
+    const people = state.students.filter(s =>
+        (!s.archived || loggedIds.has(s.id)) &&
+        personInSubteam(s, sub)
+    ).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+    stuSel.innerHTML = `<option value="all">All Members (${people.length})</option>` + people.map(s =>
+        `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.archived ? ' (Archived)' : ''}</option>`
+    ).join('');
+    stuSel.value = people.some(p => p.id === prevStu) ? prevStu : 'all';
+
+    renderStudentOverview();
+};
+
+window.renderStudentOverview = () => {
+    const sub = document.getElementById('leaderboard-subteam-select')?.value || 'all';
+    const selectedId = document.getElementById('student-select')?.value || 'all';
+
+    const logs = state.logs.filter(l => {
+        if (selectedId !== 'all') return l.studentId === selectedId;
+        const st = state.students.find(s => s.id === l.studentId);
+        return sub === 'all' || (st ? personInSubteam(st, sub) : normalizeSubteam(l.subteam) === sub);
+    });
+
+    const totalHours = logs.reduce((s, l) => s + (parseFloat(l.hours) || 0), 0);
+    const uniqueContributors = new Set(logs.map(l => l.studentId)).size;
+
+    document.getElementById('student-summary').innerHTML = `
+        <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <p class="text-xs font-bold uppercase text-gray-500">Logged Hours</p>
+            <p class="text-3xl font-black text-primary mt-1">${totalHours.toFixed(2)}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <p class="text-xs font-bold uppercase text-gray-500">Total Entries</p>
+            <p class="text-3xl font-black text-accent_orange mt-1">${logs.length}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <p class="text-xs font-bold uppercase text-gray-500">Active Contributors</p>
+            <p class="text-3xl font-black text-accent_cyan mt-1">${uniqueContributors}</p>
+        </div>
+    `;
+
+    const container = document.getElementById('student-logs');
+    if (selectedId === 'all') {
+        // Leaderboard rankings
+        const totals = new Map();
+        logs.forEach(l => {
+            const prev = totals.get(l.studentId) || { hours: 0, count: 0 };
+            prev.hours += parseFloat(l.hours) || 0;
+            prev.count += 1;
+            totals.set(l.studentId, prev);
+        });
+        const ranked = Array.from(totals.entries())
+            .map(([id, info]) => {
+                const st = state.students.find(s => s.id === id);
+                return {
+                    id,
+                    name: st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : 'Member',
+                    subteam: st ? formatPersonSubteams(st) : 'Team',
+                    hours: info.hours,
+                    count: info.count
+                };
+            })
+            .sort((a, b) => b.hours - a.hours);
+
+        container.innerHTML = ranked.length ? `
+            <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
+                ${ranked.map((r, idx) => `
+                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-gray-50 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs ${idx === 0 ? 'bg-amber-100 text-amber-800' : idx === 1 ? 'bg-gray-200 text-gray-700' : idx === 2 ? 'bg-orange-100 text-orange-800' : 'bg-blue-50 text-primary'}">#${idx + 1}</span>
+                            <div class="min-w-0">
+                                <p class="font-bold text-sm text-gray-800 truncate">${escapeHtml(r.name)}</p>
+                                <p class="text-xs text-gray-500">${escapeHtml(r.subteam)} &bull; ${r.count} log(s)</p>
+                            </div>
+                        </div>
+                        <span class="font-black text-base text-primary shrink-0">${r.hours.toFixed(2)} hrs</span>
+                    </div>
+                `).join('')}
+            </div>
+        ` : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400 italic">No hours logged yet for this selection.</div>`;
+    } else {
+        const sorted = [...logs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        container.innerHTML = sorted.length ? sorted.map(l => `
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 space-y-1.5">
+                <div class="flex justify-between text-xs text-gray-500">
+                    <span>${escapeHtml(l.date || '')}</span>
+                    <span class="font-extrabold text-orange-700">${(parseFloat(l.hours) || 0).toFixed(2)} hrs</span>
+                </div>
+                <p class="text-sm text-gray-800">${escapeHtml(l.description || '')}</p>
+                ${l.blockers ? `<p class="text-xs text-red-600"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
+            </div>
+        `).join('') : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400 italic">No logs recorded for this member yet.</div>`;
+    }
+};
+
+function renderPublicMeetingsLeaderboard() {
+    const badge = document.getElementById('total-meetings-badge');
+    const grid = document.getElementById('subteam-meetings-leaderboard');
+    if (!grid) return;
+
+    const meetings = Array.isArray(state.meetings) ? state.meetings : [];
+    if (badge) badge.textContent = `${meetings.length} Total Session${meetings.length === 1 ? '' : 's'}`;
+
+    const counts = SUBTEAMS.map(sub => ({
+        subteam: sub,
+        count: meetings.filter(m => Array.isArray(m.subteams) && m.subteams.includes(sub)).length
+    })).sort((a, b) => b.count - a.count || a.subteam.localeCompare(b.subteam));
+
+    grid.innerHTML = counts.map((item, idx) => `
+        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-primary/10 text-primary text-[11px] font-black flex items-center justify-center">${idx + 1}</span>
+                <span class="font-bold text-sm text-gray-800">${escapeHtml(item.subteam)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-xs font-extrabold text-primary">${item.count}</span>
+        </div>
+    `).join('');
+}
+
+// ============================================================
+// ADMIN DASHBOARD, EXPORTS, ROSTER & LIVE DATA EDITOR
+// ============================================================
+function renderAdmin() {
+    if (!isAdmin) return;
+
+    const expSel = document.getElementById('admin-export-subteam');
+    if (expSel) {
+        const prev = expSel.value || 'all';
+        expSel.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        expSel.value = prev;
+    }
+
+    // Projects list
+    const projEl = document.getElementById('admin-projects-list');
+    if (projEl) {
+        projEl.innerHTML = state.projects.length ? state.projects.map(p => `
+            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-gray-800 truncate">${escapeHtml(p.name)}</span>
+                <button type="button" onclick="deleteProject('${escapeJsAttr(p.id)}')" class="text-red-500 hover:text-red-700 text-xs px-2 py-1" title="Remove Project">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        `).join('') : `<p class="text-xs text-gray-400 italic">No projects yet.</p>`;
+    }
+
+    // Active roster list (Archive-Only, never delete)
+    const activeRoster = state.students.filter(s => !s.archived).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const archivedCount = state.students.filter(s => s.archived).length;
+    const archCountEl = document.getElementById('archived-members-count');
+    if (archCountEl) archCountEl.textContent = archivedCount;
+
+    const rosterEl = document.getElementById('admin-roster-list');
+    if (rosterEl) {
+        rosterEl.innerHTML = activeRoster.length ? activeRoster.map(s => `
+            <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="font-bold text-xs text-gray-800 truncate">
+                        ${escapeHtml(s.name)}
+                        ${s.role === 'mentor' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold">Mentor</span>` : ''}
+                    </p>
+                    <p class="text-[11px] text-gray-500 truncate">${escapeHtml(s.email || '')} &bull; ${escapeHtml(formatPersonSubteams(s))}</p>
+                </div>
+                <button type="button" onclick="archiveStudent('${escapeJsAttr(s.id)}')" class="px-2.5 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-[11px] font-bold shrink-0" title="Archive Member">
+                    <i class="fa-solid fa-box-archive"></i>
+                </button>
+            </div>
+        `).join('') : `<p class="text-xs text-gray-400 italic col-span-2 text-center py-6">No active members or mentors registered yet.</p>`;
+    }
+
+    const lastSyncEl = document.getElementById('admin-last-sync');
+    if (lastSyncEl && lastSyncTimestamp) {
+        lastSyncEl.textContent = lastSyncTimestamp.toLocaleTimeString();
+    }
+
+    renderMeetingSubteamPills();
+    renderMeetingMentorsSelector();
+    renderAdminTaskReminders();
+    renderSheetEditor();
+}
 
 function getAdminLogExportRows(subteamFilter) {
     const logs = state.logs.filter(l => {
@@ -1822,7 +2234,7 @@ function getAdminLogExportRows(subteamFilter) {
         const proj = state.projects.find(p => p.id === l.projectId)?.name || 'Project';
         return [
             l.date || '',
-            st ? st.name : (l.studentName || 'Member'),
+            st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (l.studentName || 'Member'),
             st?.role === 'mentor' ? 'Mentor' : 'Student',
             st ? formatPersonSubteams(st) : normalizeSubteam(l.subteam),
             proj,
@@ -1863,7 +2275,6 @@ window.adminExportLogsPDF = () => {
         const suffix = subFilter === 'all' ? 'All_Subteams' : subFilter.replace(/[^a-z0-9]/gi, '_');
         docPdf.save(`SlipStream_11727_Logs_${suffix}_${getTodayStr()}.pdf`);
     } catch (err) {
-        console.error(err);
         showMessage('Export Error', 'PDF library failed to load. Please try CSV export.');
     }
 };
@@ -1880,534 +2291,9 @@ window.adminExportMentorLogsCSV = () => {
         (parseFloat(ml.hours) || 0).toFixed(2),
         ml.note || ''
     ]);
-    downloadCSV(`SlipStream_11727_Mentor_Company_Hours_${getTodayStr()}.csv`, headers, rows);
-    showMessage('Mentor Hours Exported', `Downloaded ${rows.length} mentor volunteer hour record(s) for company matching.`);
+    downloadCSV(`SlipStream_11727_Mentor_Volunteer_Hours_${getTodayStr()}.csv`, headers, rows);
+    showMessage('Mentor Hours Exported', `Downloaded ${rows.length} mentor volunteer hour record(s).`);
 };
-
-// ============================================================
-// RECAPS VIEW
-// ============================================================
-function filterRecapLogs() {
-    const tf = document.getElementById('recap-timeframe')?.value || 'week';
-    const sub = document.getElementById('recap-subteam')?.value || 'all';
-    const today = new Date();
-    const todayStr = getTodayStr();
-
-    return state.logs.filter(l => {
-        if (sub !== 'all') {
-            const st = state.students.find(s => s.id === l.studentId);
-            const matchesSub = st ? personInSubteam(st, sub) : normalizeSubteam(l.subteam) === sub;
-            if (!matchesSub) return false;
-        }
-        if (tf === 'all') return true;
-        if (tf === 'today') return l.date === todayStr;
-        const logDate = new Date((l.date || todayStr) + 'T00:00:00');
-        const diffDays = (today - logDate) / (1000 * 60 * 60 * 24);
-        if (tf === 'week') return diffDays <= 7;
-        if (tf === 'month') return diffDays <= 31;
-        return true;
-    }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-}
-
-window.generateRecap = () => {
-    const logs = filterRecapLogs();
-    const container = document.getElementById('recap-content');
-    if (!logs.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400 italic text-sm">No logs match the selected timeframe and subteam.</div>`;
-        return;
-    }
-
-    const totalHrs = logs.reduce((s, l) => s + (parseFloat(l.hours) || 0), 0);
-    const blockers = logs.filter(l => l.blockers && l.blockers.trim());
-
-    container.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white rounded-2xl border border-gray-200 p-4">
-                <p class="text-xs font-bold text-gray-400 uppercase">Logs Recorded</p>
-                <p class="text-2xl font-black text-gray-800 mt-1">${logs.length}</p>
-            </div>
-            <div class="bg-white rounded-2xl border border-gray-200 p-4">
-                <p class="text-xs font-bold text-gray-400 uppercase">Total Hours</p>
-                <p class="text-2xl font-black text-primary mt-1">${totalHrs.toFixed(2)}h</p>
-            </div>
-            <div class="bg-white rounded-2xl border border-gray-200 p-4">
-                <p class="text-xs font-bold text-gray-400 uppercase">Blockers Flagged</p>
-                <p class="text-2xl font-black text-accent_orange mt-1">${blockers.length}</p>
-            </div>
-        </div>
-        <div class="space-y-3">
-            ${logs.map(l => {
-                const st = state.students.find(s => s.id === l.studentId);
-                const name = st ? st.name : (l.studentName || 'Member');
-                return `
-                    <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-sm text-gray-800">${escapeHtml(name)}</span>
-                                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-primary text-[11px] font-bold">${escapeHtml(l.subteam || '')}</span>
-                                <span class="text-xs text-gray-400">${escapeHtml(l.date)}</span>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold">${(parseFloat(l.hours) || 0).toFixed(2)} hrs</span>
-                        </div>
-                        <p class="text-sm text-gray-700">${escapeHtml(l.description)}</p>
-                        ${l.blockers ? `<div class="text-xs bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl"><i class="fa-solid fa-triangle-exclamation mr-1"></i><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</div>` : ''}
-                        ${Array.isArray(l.photos) && l.photos.length ? `
-                            <div class="flex gap-2 pt-1">
-                                ${l.photos.map(ph => `<img src="${ph.dataUrl}" alt="Log photo" class="w-16 h-16 rounded-lg object-cover border border-gray-200">`).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('')}
-        </div>
-    `;
-};
-
-window.copyRecapSummary = () => {
-    const logs = filterRecapLogs();
-    const totalHrs = logs.reduce((s, l) => s + (parseFloat(l.hours) || 0), 0);
-    const lines = [
-        `FRC 11727 SlipStream Recap (${getTodayStr()})`,
-        `Total Logs: ${logs.length} | Total Hours: ${totalHrs.toFixed(2)}h`,
-        ''
-    ];
-    logs.forEach(l => {
-        const st = state.students.find(s => s.id === l.studentId);
-        lines.push(`- [${l.date}] ${st ? st.name : (l.studentName || 'Member')} (${l.subteam}, ${l.hours}h): ${l.description}${l.blockers ? ` | Blocker: ${l.blockers}` : ''}`);
-    });
-    copyTextToClipboard(lines.join('\n'));
-    showMessage('Recap Copied', 'Copied formatted recap summary to your clipboard.');
-};
-
-// ============================================================
-// LEADERBOARD & PUBLIC MEETINGS TALLY
-// ============================================================
-function renderLeaderboardSection() {
-    const subSel = document.getElementById('leaderboard-subteam-select');
-    if (subSel && !subSel.options.length) {
-        subSel.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-    }
-    handleLeaderboardSubteamChange();
-    renderPublicMeetingsLeaderboard();
-}
-
-window.handleLeaderboardSubteamChange = () => {
-    const subFilter = document.getElementById('leaderboard-subteam-select')?.value || 'all';
-    const studentSel = document.getElementById('student-select');
-    const prev = studentSel.value;
-
-    const people = state.students.filter(s =>
-        (!s.archived || state.logs.some(l => l.studentId === s.id)) &&
-        (subFilter === 'all' || personInSubteam(s, subFilter))
-    );
-    studentSel.innerHTML = `<option value="all">All Members (${people.length})</option>` + people.map(s =>
-        `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.archived ? ' (Archived)' : ''}</option>`
-    ).join('');
-    if (prev && [...studentSel.options].some(o => o.value === prev)) {
-        studentSel.value = prev;
-    }
-    renderStudentOverview();
-};
-
-window.renderStudentOverview = () => {
-    const subFilter = document.getElementById('leaderboard-subteam-select')?.value || 'all';
-    const studentFilter = document.getElementById('student-select')?.value || 'all';
-
-    const people = state.students.filter(s =>
-        (!s.archived || state.logs.some(l => l.studentId === s.id)) &&
-        (subFilter === 'all' || personInSubteam(s, subFilter)) &&
-        (studentFilter === 'all' || s.id === studentFilter)
-    );
-
-    const ranked = people.map(p => {
-        const logs = state.logs.filter(l => l.studentId === p.id);
-        const hours = logs.reduce((sum, l) => sum + (parseFloat(l.hours) || 0), 0);
-        return { ...p, hours, logCount: logs.length };
-    }).sort((a, b) => b.hours - a.hours);
-
-    const totalHours = ranked.reduce((s, r) => s + r.hours, 0);
-    const totalLogs = ranked.reduce((s, r) => s + r.logCount, 0);
-    const topMember = ranked[0];
-
-    document.getElementById('student-summary').innerHTML = `
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
-            <p class="text-xs font-bold text-gray-400 uppercase">Filtered Hours</p>
-            <p class="text-3xl font-black text-primary mt-1">${totalHours.toFixed(1)}h</p>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
-            <p class="text-xs font-bold text-gray-400 uppercase">Logs Submitted</p>
-            <p class="text-3xl font-black text-gray-800 mt-1">${totalLogs}</p>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
-            <p class="text-xs font-bold text-gray-400 uppercase">Top Contributor</p>
-            <p class="text-xl font-black text-accent_orange mt-1 truncate">${topMember && topMember.hours > 0 ? `${escapeHtml(topMember.name)} (${topMember.hours.toFixed(1)}h)` : '—'}</p>
-        </div>
-    `;
-
-    const filteredLogs = state.logs
-        .filter(l => people.some(p => p.id === l.studentId))
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-    document.getElementById('student-logs').innerHTML = `
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-3">
-            <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-trophy text-accent_orange mr-2"></i>Hours Standings</h2>
-            ${ranked.length ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    ${ranked.map((m, idx) => `
-                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${idx === 0 ? 'bg-amber-100 text-amber-700' : 'bg-white border border-gray-200 text-gray-500'}">${idx + 1}</span>
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-gray-800 truncate">${escapeHtml(m.name)}${m.archived ? ` <span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px]">Archived</span>` : ''}</p>
-                                    <p class="text-[11px] text-gray-500 truncate">${escapeHtml(formatPersonSubteams(m))}</p>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-xs font-extrabold shrink-0">${m.hours.toFixed(1)}h</span>
-                        </div>
-                    `).join('')}
-                </div>
-            ` : `<p class="text-sm text-gray-400 italic py-4 text-center">No members or hours logged yet.</p>`}
-        </div>
-        ${studentFilter !== 'all' ? `
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-3">
-                <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-clipboard-list text-accent_cyan mr-2"></i>Member Logs (${filteredLogs.length})</h2>
-                ${filteredLogs.length ? filteredLogs.map(l => `
-                    <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-gray-700">${escapeHtml(l.date)} &bull; ${escapeHtml(l.subteam || '')}</span>
-                            <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold">${(parseFloat(l.hours) || 0).toFixed(2)}h</span>
-                        </div>
-                        <p class="text-xs text-gray-600">${escapeHtml(l.description)}</p>
-                        ${l.blockers ? `<p class="text-[11px] text-red-600"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
-                    </div>
-                `).join('') : `<p class="text-xs text-gray-400 italic">No logs submitted for this member yet.</p>`}
-            </div>
-        ` : ''}
-    `;
-};
-
-function renderPublicMeetingsLeaderboard() {
-    const meetings = state.meetings || [];
-    document.getElementById('total-meetings-badge').textContent = `${meetings.length} Total Sessions`;
-
-    const counts = SUBTEAMS.map(sub => ({
-        subteam: sub,
-        count: meetings.filter(m => Array.isArray(m.subteams) && m.subteams.includes(sub)).length
-    })).sort((a, b) => b.count - a.count);
-
-    document.getElementById('subteam-meetings-leaderboard').innerHTML = counts.map((item, idx) => `
-        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center ${idx === 0 && item.count > 0 ? 'bg-orange-100 text-accent_orange' : 'bg-white border border-gray-200 text-gray-500'}">${idx + 1}</span>
-                <span class="text-xs font-bold text-gray-800">${escapeHtml(item.subteam)}</span>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-extrabold">${item.count}</span>
-        </div>
-    `).join('');
-}
-
-// ============================================================
-// LIVE EDITABLE FIREBASE DATA EDITOR (ADMIN ONLY)
-// ============================================================
-window.switchSheetEditorTab = (tabName) => {
-    activeSheetEditorTab = tabName;
-    renderSheetEditor();
-};
-
-function renderSheetEditor() {
-    document.querySelectorAll('.sheet-ed-tab').forEach(btn => {
-        const active = btn.getAttribute('data-sheet') === activeSheetEditorTab;
-        btn.className = active
-            ? 'sheet-ed-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-white shadow-sm transition'
-            : 'sheet-ed-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition';
-    });
-
-    const thead = document.getElementById('sheet-editor-head');
-    const tbody = document.getElementById('sheet-editor-body');
-    const countEl = document.getElementById('sheet-editor-count');
-    if (!thead || !tbody) return;
-
-    if (activeSheetEditorTab === 'Profiles') {
-        countEl.textContent = `${state.students.length} rows (archive-only)`;
-        thead.innerHTML = `<tr><th class="p-2 border-r">#</th><th class="p-2 border-r">Name</th><th class="p-2 border-r">Email</th><th class="p-2 border-r">Role</th><th class="p-2 border-r">Subteams</th><th class="p-2 border-r">Company</th><th class="p-2 text-center" title="Members cannot be deleted — archive them to preserve their logs">Archived</th></tr>`;
-        tbody.innerHTML = state.students.length ? state.students.map((s, i) => `
-            <tr class="${s.archived ? 'bg-gray-50/80 text-gray-500' : ''}">
-                <td class="p-2 border-r text-gray-400 font-mono">${i + 1}</td>
-                <td class="p-1 border-r"><input class="sheet-cell-input font-semibold" value="${escapeHtml(s.name)}" onchange="editSheetCell('Profiles','${escapeJsAttr(s.id)}','name',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input font-mono" value="${escapeHtml(s.email)}" onchange="editSheetCell('Profiles','${escapeJsAttr(s.id)}','email',this.value)"></td>
-                <td class="p-1 border-r"><select class="sheet-cell-input" onchange="editSheetCell('Profiles','${escapeJsAttr(s.id)}','role',this.value)"><option value="student" ${s.role !== 'mentor' ? 'selected' : ''}>student</option><option value="mentor" ${s.role === 'mentor' ? 'selected' : ''}>mentor</option></select></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(formatPersonSubteams(s))}" onchange="editSheetCell('Profiles','${escapeJsAttr(s.id)}','subteams',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(s.company || '')}" onchange="editSheetCell('Profiles','${escapeJsAttr(s.id)}','company',this.value)"></td>
-                <td class="p-1 text-center"><input type="checkbox" ${s.archived ? 'checked' : ''} onchange="editSheetCell('Profiles','${escapeJsAttr(s.id)}','archived',this.checked)" title="Archive member (preserves logs)"></td>
-            </tr>
-        `).join('') : `<tr><td colspan="7" class="p-6 text-center text-gray-400 italic">No profiles yet. Click "Add Row" to create one.</td></tr>`;
-    } else if (activeSheetEditorTab === 'Projects') {
-        countEl.textContent = `${state.projects.length} rows`;
-        thead.innerHTML = `<tr><th class="p-2 border-r">#</th><th class="p-2 border-r">ID</th><th class="p-2 border-r">Project Name</th><th class="p-2 text-center">Del</th></tr>`;
-        tbody.innerHTML = state.projects.length ? state.projects.map((p, i) => `
-            <tr>
-                <td class="p-2 border-r text-gray-400 font-mono">${i + 1}</td>
-                <td class="p-2 border-r font-mono text-gray-400">${escapeHtml(p.id)}</td>
-                <td class="p-1 border-r"><input class="sheet-cell-input font-semibold" value="${escapeHtml(p.name)}" onchange="editSheetCell('Projects','${escapeJsAttr(p.id)}','name',this.value)"></td>
-                <td class="p-1 text-center"><button type="button" onclick="deleteSheetEditorRow('Projects','${escapeJsAttr(p.id)}')" class="text-gray-400 hover:text-red-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
-            </tr>
-        `).join('') : `<tr><td colspan="4" class="p-6 text-center text-gray-400 italic">No projects yet. Click "Add Row" to create one.</td></tr>`;
-    } else if (activeSheetEditorTab === 'Tasks') {
-        countEl.textContent = `${state.tasks.length} rows`;
-        thead.innerHTML = `<tr><th class="p-2 border-r">#</th><th class="p-2 border-r">Title</th><th class="p-2 border-r">Subteam</th><th class="p-2 border-r">Status</th><th class="p-2 border-r">Deadline</th><th class="p-2 border-r text-center">Archived</th><th class="p-2 text-center">Del</th></tr>`;
-        tbody.innerHTML = state.tasks.length ? state.tasks.map((t, i) => `
-            <tr>
-                <td class="p-2 border-r text-gray-400 font-mono">${i + 1}</td>
-                <td class="p-1 border-r"><input class="sheet-cell-input font-semibold" value="${escapeHtml(t.title)}" onchange="editSheetCell('Tasks','${escapeJsAttr(t.id)}','title',this.value)"></td>
-                <td class="p-1 border-r"><select class="sheet-cell-input" onchange="editSheetCell('Tasks','${escapeJsAttr(t.id)}','subteam',this.value)">${SUBTEAMS.map(s => `<option value="${s}" ${t.subteam === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-                <td class="p-1 border-r"><select class="sheet-cell-input" onchange="editSheetCell('Tasks','${escapeJsAttr(t.id)}','status',this.value)"><option value="todo" ${t.status === 'todo' ? 'selected' : ''}>todo</option><option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>in_progress</option><option value="done" ${t.status === 'done' ? 'selected' : ''}>done</option></select></td>
-                <td class="p-1 border-r"><input type="date" class="sheet-cell-input font-mono" value="${escapeHtml(t.deadline || '')}" onchange="editSheetCell('Tasks','${escapeJsAttr(t.id)}','deadline',this.value)"></td>
-                <td class="p-1 border-r text-center"><input type="checkbox" ${t.archived ? 'checked' : ''} onchange="editSheetCell('Tasks','${escapeJsAttr(t.id)}','archived',this.checked)"></td>
-                <td class="p-1 text-center"><button type="button" onclick="deleteSheetEditorRow('Tasks','${escapeJsAttr(t.id)}')" class="text-gray-400 hover:text-red-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
-            </tr>
-        `).join('') : `<tr><td colspan="7" class="p-6 text-center text-gray-400 italic">No tasks yet. Click "Add Row" to create one.</td></tr>`;
-    } else if (activeSheetEditorTab === 'Logs') {
-        countEl.textContent = `${state.logs.length} rows`;
-        thead.innerHTML = `<tr><th class="p-2 border-r">#</th><th class="p-2 border-r">Date</th><th class="p-2 border-r">Member</th><th class="p-2 border-r">Subteam</th><th class="p-2 border-r w-20">Hours</th><th class="p-2 border-r">Documentation</th><th class="p-2 border-r">Blockers</th><th class="p-2 text-center">Del</th></tr>`;
-        tbody.innerHTML = state.logs.length ? state.logs.map((l, i) => `
-            <tr>
-                <td class="p-2 border-r text-gray-400 font-mono">${i + 1}</td>
-                <td class="p-1 border-r"><input type="date" class="sheet-cell-input font-mono" value="${escapeHtml(l.date)}" onchange="editSheetCell('Logs','${escapeJsAttr(l.id)}','date',this.value)"></td>
-                <td class="p-1 border-r"><select class="sheet-cell-input" onchange="editSheetCell('Logs','${escapeJsAttr(l.id)}','studentId',this.value)">${state.students.map(s => `<option value="${escapeHtml(s.id)}" ${l.studentId === s.id ? 'selected' : ''}>${escapeHtml(s.name)}${s.archived ? ' (Archived)' : ''}</option>`).join('')}</select></td>
-                <td class="p-1 border-r"><select class="sheet-cell-input" onchange="editSheetCell('Logs','${escapeJsAttr(l.id)}','subteam',this.value)">${SUBTEAMS.map(s => `<option value="${s}" ${l.subteam === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-                <td class="p-1 border-r"><input type="number" step="0.25" class="sheet-cell-input font-mono text-right" value="${l.hours}" onchange="editSheetCell('Logs','${escapeJsAttr(l.id)}','hours',parseFloat(this.value)||0)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(l.description)}" onchange="editSheetCell('Logs','${escapeJsAttr(l.id)}','description',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(l.blockers || '')}" onchange="editSheetCell('Logs','${escapeJsAttr(l.id)}','blockers',this.value)"></td>
-                <td class="p-1 text-center"><button type="button" onclick="deleteSheetEditorRow('Logs','${escapeJsAttr(l.id)}')" class="text-gray-400 hover:text-red-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
-            </tr>
-        `).join('') : `<tr><td colspan="8" class="p-6 text-center text-gray-400 italic">No logs yet. Click "Add Row" to create one.</td></tr>`;
-    } else if (activeSheetEditorTab === 'MentorLogs') {
-        const mLogs = state.mentorLogs || [];
-        countEl.textContent = `${mLogs.length} rows`;
-        thead.innerHTML = `<tr><th class="p-2 border-r">#</th><th class="p-2 border-r">Date</th><th class="p-2 border-r">Mentor</th><th class="p-2 border-r">Company</th><th class="p-2 border-r">Subteams</th><th class="p-2 border-r w-20">Hours</th><th class="p-2 border-r">Meeting Note</th><th class="p-2 text-center">Del</th></tr>`;
-        tbody.innerHTML = mLogs.length ? mLogs.map((ml, i) => `
-            <tr>
-                <td class="p-2 border-r text-gray-400 font-mono">${i + 1}</td>
-                <td class="p-1 border-r"><input type="date" class="sheet-cell-input font-mono" value="${escapeHtml(ml.date || '')}" onchange="editSheetCell('MentorLogs','${escapeJsAttr(ml.id)}','date',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input font-semibold" value="${escapeHtml(ml.mentorName || '')}" onchange="editSheetCell('MentorLogs','${escapeJsAttr(ml.id)}','mentorName',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(ml.company || '')}" onchange="editSheetCell('MentorLogs','${escapeJsAttr(ml.id)}','company',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(Array.isArray(ml.subteams) ? ml.subteams.join(', ') : (ml.subteams || ''))}" onchange="editSheetCell('MentorLogs','${escapeJsAttr(ml.id)}','subteams',this.value)"></td>
-                <td class="p-1 border-r"><input type="number" step="0.25" class="sheet-cell-input font-mono text-right" value="${ml.hours || 0}" onchange="editSheetCell('MentorLogs','${escapeJsAttr(ml.id)}','hours',parseFloat(this.value)||0)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml(ml.note || '')}" onchange="editSheetCell('MentorLogs','${escapeJsAttr(ml.id)}','note',this.value)"></td>
-                <td class="p-1 text-center"><button type="button" onclick="deleteSheetEditorRow('MentorLogs','${escapeJsAttr(ml.id)}')" class="text-gray-400 hover:text-red-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
-            </tr>
-        `).join('') : `<tr><td colspan="8" class="p-6 text-center text-gray-400 italic">No mentor volunteer hours logged yet. They are recorded automatically when a meeting ends.</td></tr>`;
-    } else if (activeSheetEditorTab === 'Meetings') {
-        const meetings = state.meetings || [];
-        countEl.textContent = `${meetings.length} rows`;
-        thead.innerHTML = `<tr><th class="p-2 border-r">#</th><th class="p-2 border-r">Date</th><th class="p-2 border-r">Note</th><th class="p-2 border-r">Subteams (comma-separated)</th><th class="p-2 text-center">Del</th></tr>`;
-        tbody.innerHTML = meetings.length ? meetings.map((m, i) => `
-            <tr>
-                <td class="p-2 border-r text-gray-400 font-mono">${i + 1}</td>
-                <td class="p-1 border-r"><input type="date" class="sheet-cell-input font-mono" value="${escapeHtml(m.date)}" onchange="editSheetCell('Meetings','${escapeJsAttr(m.id)}','date',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input font-semibold" value="${escapeHtml(m.note || '')}" onchange="editSheetCell('Meetings','${escapeJsAttr(m.id)}','note',this.value)"></td>
-                <td class="p-1 border-r"><input class="sheet-cell-input" value="${escapeHtml((m.subteams || []).join(', '))}" onchange="editSheetCell('Meetings','${escapeJsAttr(m.id)}','subteams',this.value)"></td>
-                <td class="p-1 text-center"><button type="button" onclick="deleteSheetEditorRow('Meetings','${escapeJsAttr(m.id)}')" class="text-gray-400 hover:text-red-600 p-1"><i class="fa-solid fa-trash"></i></button></td>
-            </tr>
-        `).join('') : `<tr><td colspan="5" class="p-6 text-center text-gray-400 italic">No meetings logged yet. Click "Add Row" to create one.</td></tr>`;
-    }
-}
-
-window.editSheetCell = (sheet, id, field, value) => {
-    if (!isAdmin) return;
-    let updatedRow = null;
-    if (sheet === 'Profiles') {
-        const row = state.students.find(s => s.id === id);
-        if (!row) return;
-        if (field === 'subteams') {
-            row.subteams = String(value).split(',').map(v => normalizeSubteam(v)).filter(Boolean);
-            row.subteam = row.subteams[0] || SUBTEAMS[0];
-        } else {
-            row[field] = value;
-        }
-        updatedRow = row;
-    } else if (sheet === 'Projects') {
-        const row = state.projects.find(p => p.id === id);
-        if (row) {
-            row[field] = value;
-            updatedRow = row;
-        }
-    } else if (sheet === 'Tasks') {
-        const row = state.tasks.find(t => t.id === id);
-        if (row) {
-            row[field] = value;
-            updatedRow = row;
-        }
-    } else if (sheet === 'Logs') {
-        const row = state.logs.find(l => l.id === id);
-        if (row) {
-            row[field] = value;
-            updatedRow = row;
-        }
-    } else if (sheet === 'MentorLogs') {
-        const row = (state.mentorLogs || []).find(ml => ml.id === id);
-        if (!row) return;
-        if (field === 'subteams') {
-            row.subteams = String(value).split(',').map(v => normalizeSubteam(v)).filter(Boolean);
-        } else {
-            row[field] = value;
-        }
-        updatedRow = row;
-    } else if (sheet === 'Meetings') {
-        const row = (state.meetings || []).find(m => m.id === id);
-        if (!row) return;
-        if (field === 'subteams') {
-            row.subteams = String(value).split(',').map(v => normalizeSubteam(v)).filter(Boolean);
-        } else {
-            row[field] = value;
-        }
-        updatedRow = row;
-    }
-    if (updatedRow) {
-        pushToCloud('sheetCellEdit', { sheet, id, field, value, row: updatedRow });
-    }
-    renderAll();
-};
-
-window.addSheetEditorRow = () => {
-    if (!isAdmin) return;
-    let newRow = null;
-    if (activeSheetEditorTab === 'Profiles') {
-        newRow = {
-            id: generateId('usr'),
-            name: 'New Member',
-            email: `member${state.students.length + 1}@slipstream11727.org`,
-            role: 'student',
-            subteam: SUBTEAMS[0],
-            subteams: [SUBTEAMS[0]],
-            company: '',
-            archived: false
-        };
-        state.students.push(newRow);
-    } else if (activeSheetEditorTab === 'Projects') {
-        newRow = {
-            id: generateId('proj'),
-            name: 'New Project'
-        };
-        state.projects.push(newRow);
-    } else if (activeSheetEditorTab === 'Tasks') {
-        newRow = {
-            id: generateId('tsk'),
-            projectId: state.projects[0]?.id || '',
-            title: 'New Task',
-            subteam: SUBTEAMS[0],
-            status: 'todo',
-            deadline: getTodayStr(),
-            assignees: [],
-            description: '',
-            archived: false
-        };
-        state.tasks.push(newRow);
-    } else if (activeSheetEditorTab === 'Logs') {
-        const defaultMember = currentUser || state.students[0];
-        newRow = {
-            id: generateId('log'),
-            studentId: defaultMember?.id || '',
-            studentName: defaultMember?.name || 'Member',
-            projectId: state.projects[0]?.id || '',
-            subteam: defaultMember ? getPersonSubteams(defaultMember)[0] : SUBTEAMS[0],
-            date: getTodayStr(),
-            hours: 1,
-            description: 'Build session documentation',
-            blockers: '',
-            photos: []
-        };
-        state.logs.push(newRow);
-    } else if (activeSheetEditorTab === 'MentorLogs') {
-        const firstMentor = state.students.find(s => !s.archived && s.role === 'mentor');
-        newRow = {
-            id: generateId('mlog'),
-            date: getTodayStr(),
-            mentorId: firstMentor?.id || '',
-            mentorName: firstMentor?.name || 'Mentor',
-            email: firstMentor?.email || '',
-            company: firstMentor?.company || '',
-            subteams: firstMentor ? getPersonSubteams(firstMentor) : [SUBTEAMS[0]],
-            hours: 2.5,
-            note: 'Build Session Mentoring'
-        };
-        if (!Array.isArray(state.mentorLogs)) state.mentorLogs = [];
-        state.mentorLogs.push(newRow);
-    } else if (activeSheetEditorTab === 'Meetings') {
-        newRow = {
-            id: generateId('mtg'),
-            date: getTodayStr(),
-            note: 'Team Build Session',
-            subteams: [SUBTEAMS[0]]
-        };
-        state.meetings.push(newRow);
-    }
-    if (newRow) {
-        pushToCloud('sheetAddRow', { sheet: activeSheetEditorTab, row: newRow });
-    }
-    renderAll();
-};
-
-window.deleteSheetEditorRow = async (sheet, id) => {
-    if (!isAdmin) return;
-    if (sheet === 'Profiles') {
-        showMessage('Deletion Disabled', 'Members cannot be deleted. Use the Archived checkbox to archive them while preserving their logs.');
-        return;
-    }
-    const ok = await showConfirm('Delete Row?', `Remove this row from the ${sheet} sheet?`);
-    if (!ok) return;
-
-    if (sheet === 'Projects') state.projects = state.projects.filter(p => p.id !== id);
-    if (sheet === 'Tasks') state.tasks = state.tasks.filter(t => t.id !== id);
-    if (sheet === 'Logs') state.logs = state.logs.filter(l => l.id !== id);
-    if (sheet === 'MentorLogs') state.mentorLogs = (state.mentorLogs || []).filter(ml => ml.id !== id);
-    if (sheet === 'Meetings') state.meetings = (state.meetings || []).filter(m => m.id !== id);
-
-    pushToCloud('sheetDeleteRow', { sheet, id });
-    renderAll();
-};
-
-// ============================================================
-// ADMIN DASHBOARD VIEW & ACTIONS
-// ============================================================
-function renderAdmin() {
-    if (!isAdmin) return;
-
-    const lastSyncEl = document.getElementById('admin-last-sync');
-    if (lastSyncEl && lastSyncTimestamp) {
-        lastSyncEl.textContent = lastSyncTimestamp.toLocaleTimeString();
-    }
-
-    const exportSel = document.getElementById('admin-export-subteam');
-    if (exportSel && !exportSel.options.length) {
-        exportSel.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-    }
-
-    document.getElementById('admin-projects-list').innerHTML = state.projects.length ? state.projects.map(p => `
-        <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-gray-800 truncate">${escapeHtml(p.name)}</span>
-            <button type="button" onclick="deleteProject('${escapeJsAttr(p.id)}')" class="text-gray-400 hover:text-red-600 text-xs px-1.5" title="Remove Project">
-                <i class="fa-solid fa-trash"></i>
-            </button>
-        </div>
-    `).join('') : `<p class="text-xs text-gray-400 italic">No projects yet.</p>`;
-
-    const activeRoster = state.students.filter(s => !s.archived);
-    document.getElementById('archived-members-count').textContent = state.students.length - activeRoster.length;
-    document.getElementById('admin-roster-list').innerHTML = activeRoster.length ? activeRoster.map(s => `
-        <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-                <p class="text-xs font-bold text-gray-800 truncate">${escapeHtml(s.name)} ${s.role === 'mentor' ? `<span class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px]">Mentor</span>` : ''}</p>
-                <p class="text-[11px] text-gray-500 truncate">${escapeHtml(s.email)} &bull; ${escapeHtml(formatPersonSubteams(s))}</p>
-            </div>
-            <button type="button" onclick="archiveStudent('${escapeJsAttr(s.id)}')" class="px-2.5 py-1 bg-white hover:bg-red-50 text-gray-600 hover:text-red-700 border border-gray-200 rounded-lg text-[11px] font-bold shrink-0">Archive</button>
-        </div>
-    `).join('') : `<p class="col-span-full text-xs text-gray-400 italic py-4 text-center">No active members yet. New accounts will appear here.</p>`;
-
-    renderMeetingSubteamPills();
-    renderMeetingMentorsSelector();
-    renderSheetEditor();
-}
 
 window.deleteProject = async (id) => {
     if (!isAdmin) return;
@@ -2416,7 +2302,7 @@ window.deleteProject = async (id) => {
     const confirmed = await showConfirm('Remove Project?', `Remove "${proj.name}" from the active projects list?`);
     if (!confirmed) return;
     state.projects = state.projects.filter(p => p.id !== id);
-    pushToCloud('deleteProject', { id }, { requireAdmin: true });
+    await pushToCloud('deleteProject', { id }, { requireAdmin: true });
     renderAll();
 };
 
@@ -2424,11 +2310,12 @@ window.archiveStudent = async (id) => {
     if (!isAdmin) return;
     const person = state.students.find(s => s.id === id);
     if (!person) return;
-    const confirmed = await showConfirm('Archive Member?', `Move ${person.name} to the archived roster?`);
+    const confirmed = await showConfirm('Archive Member?', `Move ${person.name} to the archived roster? They will not receive emails or task assignments, but their logs remain accessible.`);
     if (!confirmed) return;
     person.archived = true;
     person.updatedAt = new Date().toISOString();
-    pushToCloud('updateStudent', person, { requireAdmin: true });
+    selectedMeetingMentors.delete(person.id);
+    await pushToCloud('updateStudent', person, { requireAdmin: true });
     renderAll();
 };
 
@@ -2449,13 +2336,13 @@ function renderArchivedStudentsList() {
     const listEl = document.getElementById('archived-students-list');
     const archived = state.students.filter(s => s.archived);
     if (!archived.length) {
-        listEl.innerHTML = `<p class="text-center text-gray-400 italic py-6 text-sm">No archived members or mentors.</p>`;
+        listEl.innerHTML = `<p class="text-center text-gray-400 italic py-6">No archived members or mentors.</p>`;
         return;
     }
     listEl.innerHTML = archived.map(s => `
         <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
             <div>
-                <p class="font-bold text-gray-800 text-sm">${escapeHtml(s.name)} ${s.role === 'mentor' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold">Mentor</span>` : ''}</p>
+                <p class="font-bold text-gray-800">${escapeHtml(s.name)} ${s.role === 'mentor' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold">Mentor</span>` : ''}</p>
                 <p class="text-xs text-gray-500">${escapeHtml(s.email)} &bull; ${escapeHtml(formatPersonSubteams(s))}</p>
             </div>
             <button type="button" onclick="restoreStudent('${escapeJsAttr(s.id)}')" class="px-3 py-1.5 bg-primary hover:bg-primary_light text-white rounded-lg text-xs font-bold transition">Restore</button>
@@ -2463,18 +2350,219 @@ function renderArchivedStudentsList() {
     `).join('');
 }
 
-window.restoreStudent = (id) => {
+window.restoreStudent = async (id) => {
     const person = state.students.find(s => s.id === id);
     if (!person) return;
     person.archived = false;
     person.updatedAt = new Date().toISOString();
-    pushToCloud('updateStudent', person, { requireAdmin: true });
+    await pushToCloud('updateStudent', person, { requireAdmin: true });
     renderArchivedStudentsList();
     renderAll();
 };
 
 // ============================================================
-// END-OF-MEETING MULTI-SUBTEAM TALLY & DUAL EMAIL BROADCAST
+// LIVE EDITABLE FIREBASE DATA EDITOR
+// ============================================================
+const SHEET_SCHEMAS = {
+    Profiles: {
+        stateKey: 'students',
+        updateAction: 'updateStudent',
+        deleteAction: null, // Archive-only: never delete members
+        cols: [
+            { key: 'name', label: 'Name' },
+            { key: 'email', label: 'Email' },
+            { key: 'role', label: 'Role', type: 'select', options: ['student', 'mentor'] },
+            { key: 'subteam', label: 'Subteam', type: 'select', options: SUBTEAMS },
+            { key: 'company', label: 'Company' },
+            { key: 'archived', label: 'Archived', type: 'bool' }
+        ]
+    },
+    Projects: {
+        stateKey: 'projects',
+        updateAction: 'updateProject',
+        deleteAction: 'deleteProject',
+        cols: [
+            { key: 'name', label: 'Project Name' }
+        ]
+    },
+    Tasks: {
+        stateKey: 'tasks',
+        updateAction: 'updateTask',
+        deleteAction: 'deleteTask',
+        cols: [
+            { key: 'title', label: 'Title' },
+            { key: 'subteam', label: 'Subteam', type: 'select', options: SUBTEAMS },
+            { key: 'status', label: 'Status', type: 'select', options: ['todo', 'in_progress', 'done'] },
+            { key: 'deadline', label: 'Deadline', type: 'date' },
+            { key: 'description', label: 'Description' }
+        ]
+    },
+    Logs: {
+        stateKey: 'logs',
+        updateAction: 'updateLog',
+        deleteAction: 'deleteLog',
+        cols: [
+            { key: 'date', label: 'Date', type: 'date' },
+            { key: 'studentName', label: 'Member' },
+            { key: 'subteam', label: 'Subteam', type: 'select', options: SUBTEAMS },
+            { key: 'hours', label: 'Hours', type: 'number' },
+            { key: 'description', label: 'Documentation' },
+            { key: 'blockers', label: 'Blockers' }
+        ]
+    },
+    MentorLogs: {
+        stateKey: 'mentorLogs',
+        updateAction: 'updateMentorLog',
+        deleteAction: 'deleteMentorLog',
+        cols: [
+            { key: 'date', label: 'Date', type: 'date' },
+            { key: 'mentorName', label: 'Mentor' },
+            { key: 'email', label: 'Email' },
+            { key: 'company', label: 'Company' },
+            { key: 'hours', label: 'Hours', type: 'number' },
+            { key: 'note', label: 'Meeting Note' }
+        ]
+    },
+    Meetings: {
+        stateKey: 'meetings',
+        updateAction: 'updateMeeting',
+        deleteAction: 'deleteMeeting',
+        cols: [
+            { key: 'date', label: 'Date', type: 'date' },
+            { key: 'note', label: 'Session Note' },
+            { key: 'hours', label: 'Hours', type: 'number' },
+            { key: 'studentCount', label: 'Students', type: 'number' },
+            { key: 'mentorCount', label: 'Mentors', type: 'number' }
+        ]
+    }
+};
+
+window.switchSheetEditorTab = (tabName) => {
+    activeSheetEditorTab = tabName;
+    renderSheetEditor();
+};
+
+function renderSheetEditor() {
+    const schema = SHEET_SCHEMAS[activeSheetEditorTab];
+    if (!schema) return;
+
+    document.querySelectorAll('.sheet-ed-tab').forEach(btn => {
+        const active = btn.dataset.sheet === activeSheetEditorTab;
+        btn.className = active
+            ? 'sheet-ed-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-white shadow-sm transition'
+            : 'sheet-ed-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition';
+    });
+
+    const rows = state[schema.stateKey] || [];
+    document.getElementById('sheet-editor-count').textContent = `${rows.length} row${rows.length === 1 ? '' : 's'}`;
+
+    const thead = document.getElementById('sheet-editor-head');
+    thead.innerHTML = `
+        <tr>
+            ${schema.cols.map(c => `<th class="px-3 py-2.5 font-extrabold uppercase text-[11px]">${escapeHtml(c.label)}</th>`).join('')}
+            <th class="px-3 py-2.5 text-right font-extrabold uppercase text-[11px]">Action</th>
+        </tr>
+    `;
+
+    const tbody = document.getElementById('sheet-editor-body');
+    if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${schema.cols.length + 1}" class="px-4 py-8 text-center text-gray-400 italic">No rows in ${escapeHtml(activeSheetEditorTab)} yet. Click "Add Row" to create one.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = rows.map(row => `
+        <tr class="hover:bg-blue-50/30">
+            ${schema.cols.map(col => {
+                const val = row[col.key] ?? '';
+                if (col.type === 'select') {
+                    return `<td class="px-2 py-1.5">
+                        <select onchange="updateSheetCell('${escapeJsAttr(activeSheetEditorTab)}', '${escapeJsAttr(row.id)}', '${escapeJsAttr(col.key)}', this.value)" class="sheet-cell-input">
+                            ${col.options.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                        </select>
+                    </td>`;
+                }
+                if (col.type === 'bool') {
+                    return `<td class="px-3 py-1.5">
+                        <input type="checkbox" ${val ? 'checked' : ''} onchange="updateSheetCell('${escapeJsAttr(activeSheetEditorTab)}', '${escapeJsAttr(row.id)}', '${escapeJsAttr(col.key)}', this.checked)" class="rounded text-primary">
+                    </td>`;
+                }
+                return `<td class="px-2 py-1.5">
+                    <input type="${col.type || 'text'}" ${col.type === 'number' ? 'step="0.25"' : ''} value="${escapeHtml(val)}" onchange="updateSheetCell('${escapeJsAttr(activeSheetEditorTab)}', '${escapeJsAttr(row.id)}', '${escapeJsAttr(col.key)}', this.value)" class="sheet-cell-input">
+                </td>`;
+            }).join('')}
+            <td class="px-3 py-1.5 text-right">
+                ${schema.deleteAction ? `
+                    <button type="button" onclick="deleteSheetEditorRow('${escapeJsAttr(activeSheetEditorTab)}', '${escapeJsAttr(row.id)}')" class="text-red-500 hover:text-red-700 p-1" title="Delete Row">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                ` : `<span class="text-[10px] font-bold text-gray-400 uppercase">Archive-Only</span>`}
+            </td>
+        </tr>
+    `).join('');
+}
+
+window.updateSheetCell = async (tabName, id, key, rawVal) => {
+    if (!isAdmin) return;
+    const schema = SHEET_SCHEMAS[tabName];
+    if (!schema) return;
+    const row = (state[schema.stateKey] || []).find(r => r.id === id);
+    if (!row) return;
+    const col = schema.cols.find(c => c.key === key);
+    const val = col?.type === 'number' ? (parseFloat(rawVal) || 0) : rawVal;
+    row[key] = val;
+    if (tabName === 'Profiles' && key === 'subteam') {
+        row.subteams = [val];
+    }
+    row.updatedAt = new Date().toISOString();
+    await pushToCloud(schema.updateAction, row, { requireAdmin: true });
+    renderAll();
+};
+
+window.addSheetEditorRow = async () => {
+    if (!isAdmin) return;
+    const tab = activeSheetEditorTab;
+    let item;
+    if (tab === 'Profiles') {
+        item = { id: generateId('usr'), name: 'New Member', email: '', role: 'student', subteam: SUBTEAMS[0], subteams: [SUBTEAMS[0]], company: '', archived: false, createdAt: new Date().toISOString() };
+        state.students.push(item);
+        await pushToCloud('createStudent', item, { requireAdmin: true });
+    } else if (tab === 'Projects') {
+        item = { id: generateId('proj'), name: 'New Project' };
+        state.projects.push(item);
+        await pushToCloud('createProject', item, { requireAdmin: true });
+    } else if (tab === 'Tasks') {
+        item = { id: generateId('tsk'), title: 'New Task', projectId: state.projects[0]?.id || '', subteam: SUBTEAMS[0], status: 'todo', deadline: '', assignees: [], description: '', archived: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        state.tasks.push(item);
+        await pushToCloud('createTask', item, { requireAdmin: true });
+    } else if (tab === 'Logs') {
+        item = { id: generateId('log'), date: getTodayStr(), studentId: '', studentName: 'Member', subteam: SUBTEAMS[0], projectId: state.projects[0]?.id || '', hours: 1, description: '', blockers: '', photos: [], createdAt: new Date().toISOString() };
+        state.logs.push(item);
+        await pushToCloud('createLog', item, { requireAdmin: true });
+    } else if (tab === 'MentorLogs') {
+        item = { id: generateId('mlog'), date: getTodayStr(), mentorId: '', mentorName: 'Mentor', email: '', company: '', subteams: [SUBTEAMS[0]], hours: 2, note: 'Build Session', createdAt: new Date().toISOString() };
+        state.mentorLogs.push(item);
+        await pushToCloud('createMentorLog', item, { requireAdmin: true });
+    } else if (tab === 'Meetings') {
+        item = { id: generateId('mtg'), date: getTodayStr(), subteams: [SUBTEAMS[0]], hours: 2.5, note: 'Team Meeting', studentCount: 0, mentorCount: 0, createdAt: new Date().toISOString() };
+        state.meetings.push(item);
+        await pushToCloud('recordMeeting', item, { requireAdmin: true });
+    }
+    renderAll();
+};
+
+window.deleteSheetEditorRow = async (tabName, id) => {
+    if (!isAdmin || tabName === 'Profiles') return;
+    const schema = SHEET_SCHEMAS[tabName];
+    if (!schema || !schema.deleteAction) return;
+    const ok = await showConfirm('Delete Row?', `Permanently delete this entry from ${tabName}?`);
+    if (!ok) return;
+    state[schema.stateKey] = (state[schema.stateKey] || []).filter(r => r.id !== id);
+    await pushToCloud(schema.deleteAction, { id }, { requireAdmin: true });
+    renderAll();
+};
+
+// ============================================================
+// END-OF-MEETING MULTI-SUBTEAM TALLY & MENTOR ATTENDANCE
 // ============================================================
 function syncDefaultMentorsForSelectedSubteams() {
     const chosen = Array.from(selectedMeetingSubteams);
@@ -2701,6 +2789,331 @@ window.triggerMeetingEnd = async () => {
 };
 
 // ============================================================
+// AUTOMATED 3-DAY STALE & 24-HOUR DEADLINE TASK EMAILS
+// ============================================================
+function getTaskActiveAssigneeObjects(task) {
+    return (task.assignees || [])
+        .map(id => state.students.find(s => s.id === id && !s.archived))
+        .filter(Boolean);
+}
+
+function getStaleTasks(forceAll = false) {
+    const now = Date.now();
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+    return state.tasks.filter(t => {
+        if (t.archived || t.status === 'done') return false;
+        const lastTouchedStr = t.updatedAt || t.createdAt;
+        if (!lastTouchedStr) return false;
+        const lastTouchedMs = new Date(lastTouchedStr).getTime();
+        if (Number.isNaN(lastTouchedMs)) return false;
+
+        const staleMs = now - lastTouchedMs;
+        if (staleMs < THREE_DAYS_MS) return false;
+
+        if (!forceAll && t.lastStaleReminderAt) {
+            const lastRemMs = new Date(t.lastStaleReminderAt).getTime();
+            if (!Number.isNaN(lastRemMs) && (now - lastRemMs) < ONE_DAY_MS) {
+                return false;
+            }
+        }
+        return true;
+    }).map(t => {
+        const lastTouchedMs = new Date(t.updatedAt || t.createdAt).getTime();
+        const daysStale = Math.max(3, Math.floor((now - lastTouchedMs) / (24 * 60 * 60 * 1000)));
+        return { task: t, daysStale };
+    });
+}
+
+function getUpcomingDeadlineTasks(forceAll = false) {
+    const now = Date.now();
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
+    return state.tasks.filter(t => {
+        if (t.archived || t.status === 'done' || !t.deadline) return false;
+        const dueMs = new Date(`${t.deadline}T23:59:59`).getTime();
+        if (Number.isNaN(dueMs)) return false;
+
+        const msLeft = dueMs - now;
+        if (msLeft > TWENTY_FOUR_HOURS_MS || msLeft < -TWENTY_FOUR_HOURS_MS) return false;
+
+        if (!forceAll && t.lastDeadlineReminderAt) {
+            const lastRemMs = new Date(t.lastDeadlineReminderAt).getTime();
+            if (!Number.isNaN(lastRemMs) && (now - lastRemMs) < TWENTY_FOUR_HOURS_MS) {
+                return false;
+            }
+        }
+        return true;
+    }).map(t => {
+        const dueMs = new Date(`${t.deadline}T23:59:59`).getTime();
+        const hoursLeft = Math.max(0, Math.round((dueMs - now) / (60 * 60 * 1000)));
+        return { task: t, hoursLeft };
+    });
+}
+
+function formatTaskEmailTemplate(template, task, extra = {}) {
+    const assignees = getTaskActiveAssigneeObjects(task);
+    const assigneeNames = assignees.length ? assignees.map(a => a.name).join(', ') : 'Team';
+    return String(template || '')
+        .replace(/\{\{taskTitle\}\}/g, task.title || 'Untitled Task')
+        .replace(/\{\{subteam\}\}/g, task.subteam || 'Team')
+        .replace(/\{\{deadline\}\}/g, task.deadline || 'No deadline set')
+        .replace(/\{\{assignees\}\}/g, assigneeNames)
+        .replace(/\{\{daysStale\}\}/g, String(extra.daysStale ?? 3))
+        .replace(/\{\{hoursLeft\}\}/g, String(extra.hoursLeft ?? 24));
+}
+
+function syncEmailSettingsFromInputs() {
+    const relayInput = document.getElementById('admin-email-relay-url');
+    const staleToggle = document.getElementById('toggle-auto-stale');
+    const staleSub = document.getElementById('stale-email-subject');
+    const staleBody = document.getElementById('stale-email-body');
+    const deadToggle = document.getElementById('toggle-auto-deadline');
+    const deadSub = document.getElementById('deadline-email-subject');
+    const deadBody = document.getElementById('deadline-email-body');
+
+    if (relayInput) emailSettings.emailRelayUrl = relayInput.value.trim();
+    if (staleToggle) emailSettings.autoSendStale = staleToggle.checked;
+    if (staleSub && staleSub.value.trim()) emailSettings.staleSubject = staleSub.value.trim();
+    if (staleBody && staleBody.value.trim()) emailSettings.staleBody = staleBody.value;
+    if (deadToggle) emailSettings.autoSendDeadline = deadToggle.checked;
+    if (deadSub && deadSub.value.trim()) emailSettings.deadlineSubject = deadSub.value.trim();
+    if (deadBody && deadBody.value.trim()) emailSettings.deadlineBody = deadBody.value;
+}
+
+async function persistEmailSettings() {
+    saveLocalEmailSettings();
+    try {
+        await setDoc(doc(db, 'settings', 'emailAutomation'), emailSettings, { merge: true });
+    } catch (err) {
+        console.warn('Saved email settings locally (update Firestore settings rule to sync across devices):', err.message);
+    }
+}
+
+window.saveTaskEmailSettings = async () => {
+    if (!isAdmin) return;
+    syncEmailSettingsFromInputs();
+    await persistEmailSettings();
+    renderAdminTaskReminders();
+    showMessage('Email Templates Saved', 'Your 3-day stale task and 24-hour deadline email templates and auto-send settings have been saved.');
+};
+
+function renderAdminTaskReminders() {
+    const relayInput = document.getElementById('admin-email-relay-url');
+    if (relayInput && document.activeElement !== relayInput) relayInput.value = emailSettings.emailRelayUrl || '';
+
+    const staleToggle = document.getElementById('toggle-auto-stale');
+    if (staleToggle) staleToggle.checked = !!emailSettings.autoSendStale;
+    const staleSub = document.getElementById('stale-email-subject');
+    if (staleSub && document.activeElement !== staleSub) staleSub.value = emailSettings.staleSubject;
+    const staleBody = document.getElementById('stale-email-body');
+    if (staleBody && document.activeElement !== staleBody) staleBody.value = emailSettings.staleBody;
+
+    const deadToggle = document.getElementById('toggle-auto-deadline');
+    if (deadToggle) deadToggle.checked = !!emailSettings.autoSendDeadline;
+    const deadSub = document.getElementById('deadline-email-subject');
+    if (deadSub && document.activeElement !== deadSub) deadSub.value = emailSettings.deadlineSubject;
+    const deadBody = document.getElementById('deadline-email-body');
+    if (deadBody && document.activeElement !== deadBody) deadBody.value = emailSettings.deadlineBody;
+
+    const lastCheckEl = document.getElementById('admin-last-autocheck');
+    if (lastCheckEl) lastCheckEl.textContent = emailSettings.lastAutoCheckAt ? new Date(emailSettings.lastAutoCheckAt).toLocaleTimeString() : 'Not run yet';
+    const staleSentEl = document.getElementById('stale-last-sent');
+    if (staleSentEl) staleSentEl.textContent = emailSettings.lastStaleRunAt ? new Date(emailSettings.lastStaleRunAt).toLocaleString() : 'Never';
+    const deadSentEl = document.getElementById('deadline-last-sent');
+    if (deadSentEl) deadSentEl.textContent = emailSettings.lastDeadlineRunAt ? new Date(emailSettings.lastDeadlineRunAt).toLocaleString() : 'Never';
+
+    const staleItems = getStaleTasks(true);
+    const deadlineItems = getUpcomingDeadlineTasks(true);
+
+    const staleBadge = document.getElementById('stale-task-count-badge');
+    if (staleBadge) staleBadge.textContent = `${staleItems.length} flagged`;
+    const deadBadge = document.getElementById('deadline-task-count-badge');
+    if (deadBadge) deadBadge.textContent = `${deadlineItems.length} flagged`;
+
+    const stalePreview = document.getElementById('stale-tasks-preview');
+    if (stalePreview) {
+        stalePreview.innerHTML = staleItems.length ? staleItems.map(({ task, daysStale }) => {
+            const emails = getTaskActiveAssigneeObjects(task).filter(a => a.email).map(a => a.name);
+            return `
+                <div class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="font-bold text-gray-800 truncate">${escapeHtml(task.title)}</span>
+                    <span class="text-amber-800 shrink-0">${daysStale}d stale &bull; ${emails.length ? escapeHtml(emails.join(', ')) : 'No assignees'}</span>
+                </div>
+            `;
+        }).join('') : `<p class="text-[11px] text-gray-500 italic">No tasks have been stale for 3+ days.</p>`;
+    }
+
+    const deadPreview = document.getElementById('deadline-tasks-preview');
+    if (deadPreview) {
+        deadPreview.innerHTML = deadlineItems.length ? deadlineItems.map(({ task, hoursLeft }) => {
+            const emails = getTaskActiveAssigneeObjects(task).filter(a => a.email).map(a => a.name);
+            return `
+                <div class="px-2.5 py-1.5 rounded-lg bg-white border border-red-200 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="font-bold text-gray-800 truncate">${escapeHtml(task.title)}</span>
+                    <span class="text-red-700 shrink-0">${hoursLeft}h left &bull; ${emails.length ? escapeHtml(emails.join(', ')) : 'No assignees'}</span>
+                </div>
+            `;
+        }).join('') : `<p class="text-[11px] text-gray-500 italic">No active tasks are due within the next 24 hours.</p>`;
+    }
+}
+
+async function dispatchReminderEmails(type, { force = false, silent = false } = {}) {
+    if (isAdmin && !silent) {
+        syncEmailSettingsFromInputs();
+    }
+
+    const isStale = type === 'stale';
+    const items = isStale ? getStaleTasks(force) : getUpcomingDeadlineTasks(force);
+    const label = isStale ? '3-Day Stale Task' : '24-Hour Deadline';
+
+    if (!items.length) {
+        if (!silent) {
+            showMessage(`No ${label}s Found`, `There are currently no active tasks matching the ${label.toLowerCase()} criteria.`);
+        }
+        return 0;
+    }
+
+    const emailsToSend = items.map(item => {
+        const assignees = getTaskActiveAssigneeObjects(item.task).filter(a => a.email);
+        const recipients = assignees.map(a => a.email);
+        const subject = formatTaskEmailTemplate(
+            isStale ? emailSettings.staleSubject : emailSettings.deadlineSubject,
+            item.task,
+            item
+        );
+        const body = formatTaskEmailTemplate(
+            isStale ? emailSettings.staleBody : emailSettings.deadlineBody,
+            item.task,
+            item
+        );
+        return { task: item.task, recipients, subject, body };
+    }).filter(entry => entry.recipients.length > 0);
+
+    if (!emailsToSend.length) {
+        if (!silent) {
+            showMessage(`No Recipients for ${label}s`, `Found ${items.length} matching task(s), but none have active (non-archived) assignees with email addresses.`);
+        }
+        return 0;
+    }
+
+    const nowIso = new Date().toISOString();
+    const relayUrl = (emailSettings.emailRelayUrl || '').trim();
+
+    if (relayUrl) {
+        let sentCount = 0;
+        for (const entry of emailsToSend) {
+            try {
+                const res = await fetch(relayUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'sendTaskReminder',
+                        reminderType: type,
+                        recipients: entry.recipients,
+                        subject: entry.subject,
+                        body: entry.body,
+                        taskId: entry.task.id
+                    })
+                });
+                if (res.ok) {
+                    sentCount++;
+                    if (isStale) entry.task.lastStaleReminderAt = nowIso;
+                    else entry.task.lastDeadlineReminderAt = nowIso;
+                    await pushToCloud('updateTask', entry.task, { showErrors: false });
+                }
+            } catch (err) {
+                console.warn(`Auto-send relay failed for task "${entry.task.title}":`, err.message);
+            }
+        }
+
+        if (sentCount > 0) {
+            if (isStale) emailSettings.lastStaleRunAt = nowIso;
+            else emailSettings.lastDeadlineRunAt = nowIso;
+            await persistEmailSettings();
+            if (activeTab === 'admin' && isAdmin) renderAdminTaskReminders();
+        }
+
+        if (!silent) {
+            showMessage(`${label} Emails Dispatched`, `Automatically sent ${sentCount} of ${emailsToSend.length} reminder email(s) via your configured Email Relay.`);
+        }
+        return sentCount;
+    }
+
+    if (silent) return 0;
+
+    for (const entry of emailsToSend) {
+        if (isStale) entry.task.lastStaleReminderAt = nowIso;
+        else entry.task.lastDeadlineReminderAt = nowIso;
+        await pushToCloud('updateTask', entry.task, { showErrors: false });
+    }
+    if (isStale) emailSettings.lastStaleRunAt = nowIso;
+    else emailSettings.lastDeadlineRunAt = nowIso;
+    await persistEmailSettings();
+    if (activeTab === 'admin' && isAdmin) renderAdminTaskReminders();
+
+    const linksHtml = emailsToSend.map(entry => {
+        const href = `mailto:${encodeURIComponent(entry.recipients.join(','))}?subject=${encodeURIComponent(entry.subject)}&body=${encodeURIComponent(entry.body)}`;
+        return `
+            <a href="${href}" class="block px-3.5 py-2.5 rounded-xl border border-gray-200 hover:border-primary bg-gray-50 hover:bg-blue-50/60 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-gray-800 truncate"><i class="fa-solid fa-envelope text-primary mr-1.5"></i>${escapeHtml(entry.task.title)}</span>
+                    <span class="text-[10px] font-bold text-primary shrink-0">${entry.recipients.length} recipient(s)</span>
+                </div>
+                <p class="text-[11px] text-gray-500 truncate mt-0.5">${escapeHtml(entry.recipients.join(', '))}</p>
+            </a>
+        `;
+    }).join('');
+
+    showMessage(`Force Send: ${label} Emails`, `
+        <p class="text-xs text-gray-600">Prepared <strong>${emailsToSend.length}</strong> reminder email(s). Click each task below to open it in your email app (or add an Auto-Send Email Relay URL above for silent automatic sending):</p>
+        <div class="space-y-2 max-h-60 overflow-y-auto pt-1">${linksHtml}</div>
+    `, true);
+
+    return emailsToSend.length;
+}
+
+window.forceSendTaskReminders = async (type) => {
+    if (!isAdmin) return;
+    await dispatchReminderEmails(type, { force: true, silent: false });
+};
+
+async function runAutomatedTaskChecks(manual = false) {
+    emailSettings.lastAutoCheckAt = new Date().toISOString();
+    saveLocalEmailSettings();
+
+    let staleSent = 0;
+    let deadlineSent = 0;
+
+    if (emailSettings.autoSendStale) {
+        staleSent = await dispatchReminderEmails('stale', { force: false, silent: true });
+    }
+    if (emailSettings.autoSendDeadline) {
+        deadlineSent = await dispatchReminderEmails('deadline', { force: false, silent: true });
+    }
+
+    if (activeTab === 'admin' && isAdmin) renderAdminTaskReminders();
+
+    if (manual) {
+        const staleCount = getStaleTasks(true).length;
+        const deadCount = getUpcomingDeadlineTasks(true).length;
+        const relayNote = emailSettings.emailRelayUrl
+            ? `Auto-sent ${staleSent} stale and ${deadlineSent} deadline reminder(s) via your Email Relay.`
+            : `Add an Auto-Send Email Relay URL for silent background sending, or click Force Send to launch email drafts.`;
+        showMessage('Task Reminder Check Complete', `Found ${staleCount} stale task(s) (3+ days) and ${deadCount} task(s) due within 24 hours. ${relayNote}`);
+    }
+}
+
+window.runManualAutoCheck = async () => {
+    if (!isAdmin) return;
+    syncEmailSettingsFromInputs();
+    await persistEmailSettings();
+    await runAutomatedTaskChecks(true);
+};
+
+// ============================================================
 // GLOBAL RENDER & INITIALIZATION
 // ============================================================
 function renderAll() {
@@ -2729,6 +3142,10 @@ function initApp() {
     initSubteamSelects();
     populateQuickSelectRoster();
     startFirestoreListeners();
+
+    // Run automated 3-day stale & 24-hour deadline check shortly after load, then every 15 minutes
+    setTimeout(() => runAutomatedTaskChecks(false), 3500);
+    setInterval(() => runAutomatedTaskChecks(false), 15 * 60 * 1000);
 
     document.getElementById('confirm-modal-cancel').addEventListener('click', () => closeConfirm(false));
     document.getElementById('confirm-modal-ok').addEventListener('click', () => closeConfirm(true));
@@ -2846,6 +3263,7 @@ function initApp() {
             if (idx >= 0) state.tasks[idx] = { ...state.tasks[idx], ...payload };
             pushToCloud('updateTask', payload);
         } else {
+            payload.createdAt = new Date().toISOString();
             state.tasks.push(payload);
             pushToCloud('createTask', payload);
         }
