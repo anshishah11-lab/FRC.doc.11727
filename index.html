@@ -435,11 +435,12 @@ body {
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Attach Photos (Optional &bull; Apple Photos, Google Photos, Camera)</label>
                         <input type="file" id="log-photos" accept="image/*" multiple onchange="handleLogPhotoSelect(event)" class="hidden">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="document.getElementById('log-photos').click()" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-primary border border-blue-200 rounded-xl text-xs font-bold transition flex items-center gap-2">
-                                <i class="fa-solid fa-images text-accent_cyan"></i> Choose Photos / Take Picture
-                            </button>
-                            <span id="log-photo-status" class="text-xs text-gray-500">Up to 3 photos per log (auto-compressed for fast sync)</span>
+                        <div id="log-photo-dropzone" onclick="document.getElementById('log-photos').click()" ondragover="event.preventDefault(); this.classList.add('border-primary','bg-blue-50');" ondragleave="this.classList.remove('border-primary','bg-blue-50');" ondrop="handleLogPhotoDrop(event)" class="cursor-pointer p-4 border-2 border-dashed border-blue-200 hover:border-primary bg-blue-50/40 hover:bg-blue-50/80 rounded-xl transition flex flex-col sm:flex-row items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 text-primary text-xs font-bold">
+                                <i class="fa-solid fa-images text-accent_cyan text-base"></i>
+                                <span>Choose Photos, Take Picture, Drop, or Paste (Ctrl/Cmd+V)</span>
+                            </div>
+                            <span id="log-photo-status" class="text-[11px] text-gray-500">Up to 3 photos per log</span>
                         </div>
                         <div id="log-photo-previews" class="grid grid-cols-3 gap-3 mt-3 hidden"></div>
                     </div>
@@ -1743,54 +1744,67 @@ function renderKanban() {
 
 function compressImageFile(file, maxDim = 720, quality = 0.65, maxBytes = 220 * 1024) {
     return new Promise((resolve, reject) => {
-        const objectUrl = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-            try {
-                let { width, height } = img;
-                if (width > maxDim || height > maxDim) {
-                    if (width > height) {
-                        height = Math.round((height * maxDim) / width);
-                        width = maxDim;
-                    } else {
-                        width = Math.round((width * maxDim) / height);
-                        height = maxDim;
+        const loadImageFromSrc = (src, cleanup) => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    let { width, height } = img;
+                    if (!width || !height) throw new Error('Image has zero dimensions');
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
                     }
+
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    let curW = Math.max(1, width);
+                    let curH = Math.max(1, height);
+                    let curQ = quality;
+                    let dataUrl = '';
+
+                    // Adaptively shrink quality/resolution so 3 photos always fit inside Firestore's 1 MB document limit
+                    for (let attempt = 0; attempt < 6; attempt++) {
+                        canvas.width = curW;
+                        canvas.height = curH;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, curW, curH);
+                        ctx.drawImage(img, 0, 0, curW, curH);
+                        dataUrl = canvas.toDataURL('image/jpeg', curQ);
+                        if (dataUrl.length <= maxBytes) break;
+                        curQ = Math.max(0.32, curQ - 0.12);
+                        curW = Math.max(240, Math.round(curW * 0.8));
+                        curH = Math.max(240, Math.round(curH * 0.8));
+                    }
+
+                    if (cleanup) cleanup();
+                    resolve(dataUrl);
+                } catch (err) {
+                    if (cleanup) cleanup();
+                    reject(err);
                 }
-
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                let curW = Math.max(1, width);
-                let curH = Math.max(1, height);
-                let curQ = quality;
-                let dataUrl = '';
-
-                // Adaptively shrink quality/resolution so 3 photos always fit inside Firestore's 1 MB document limit
-                for (let attempt = 0; attempt < 6; attempt++) {
-                    canvas.width = curW;
-                    canvas.height = curH;
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, curW, curH);
-                    ctx.drawImage(img, 0, 0, curW, curH);
-                    dataUrl = canvas.toDataURL('image/jpeg', curQ);
-                    if (dataUrl.length <= maxBytes) break;
-                    curQ = Math.max(0.32, curQ - 0.12);
-                    curW = Math.max(240, Math.round(curW * 0.8));
-                    curH = Math.max(240, Math.round(curH * 0.8));
-                }
-
-                URL.revokeObjectURL(objectUrl);
-                resolve(dataUrl);
-            } catch (err) {
-                URL.revokeObjectURL(objectUrl);
-                reject(err);
-            }
+            };
+            img.onerror = () => {
+                if (cleanup) cleanup();
+                reject(new Error('Browser could not decode image format'));
+            };
+            img.src = src;
         };
-        img.onerror = (err) => {
-            URL.revokeObjectURL(objectUrl);
-            reject(err);
-        };
-        img.src = objectUrl;
+
+        // Try blob URL first; fall back to FileReader DataURL (fixes macOS/iOS Photos picker & sandboxed iframes)
+        try {
+            const objectUrl = URL.createObjectURL(file);
+            loadImageFromSrc(objectUrl, () => URL.revokeObjectURL(objectUrl));
+        } catch (err) {
+            const reader = new FileReader();
+            reader.onload = () => loadImageFromSrc(reader.result, null);
+            reader.onerror = () => reject(new Error('Could not read selected file'));
+            reader.readAsDataURL(file);
+        }
     });
 }
 
@@ -1798,7 +1812,7 @@ function updateLogPhotoUiState() {
     const statusEl = document.getElementById('log-photo-status');
     const submitBtn = document.querySelector('#log-form button[type="submit"]');
     if (isCompressingPhotos > 0) {
-        if (statusEl) statusEl.textContent = 'Compressing photo(s) for Firebase... please wait';
+        if (statusEl) statusEl.textContent = 'Compressing photo(s)...';
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
@@ -1806,8 +1820,8 @@ function updateLogPhotoUiState() {
     } else {
         if (statusEl) {
             statusEl.textContent = pendingLogPhotos.length
-                ? `${pendingLogPhotos.length}/3 photo(s) ready to save`
-                : 'Up to 3 photos per log (auto-compressed for fast sync)';
+                ? `${pendingLogPhotos.length}/3 photo(s) ready`
+                : 'Up to 3 photos per log';
         }
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -1816,29 +1830,53 @@ function updateLogPhotoUiState() {
     }
 }
 
-window.handleLogPhotoSelect = async (event) => {
+async function processSelectedPhotoFiles(fileList) {
     const remainingSlots = 3 - pendingLogPhotos.length;
     if (remainingSlots <= 0) {
         showMessage('Photo Limit Reached', 'You can attach up to 3 photos per hours log.');
-        event.target.value = '';
         return;
     }
 
-    const files = Array.from(event.target.files || []).slice(0, remainingSlots);
-    event.target.value = '';
+    const files = Array.from(fileList || []).slice(0, remainingSlots);
     if (!files.length) return;
 
     isCompressingPhotos += files.length;
     updateLogPhotoUiState();
 
-    let failedCount = 0;
+    let failedNames = [];
     for (const file of files) {
         try {
-            const compressed = await compressImageFile(file);
+            let compressed;
+            try {
+                compressed = await compressImageFile(file);
+            } catch (firstErr) {
+                // Retry via FileReader DataURL in case createObjectURL failed on Apple Photos / cloud file
+                compressed = await new Promise((res, rej) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+                            canvas.width = Math.max(1, Math.round(img.width * scale));
+                            canvas.height = Math.max(1, Math.round(img.height * scale));
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            res(canvas.toDataURL('image/jpeg', 0.6));
+                        };
+                        img.onerror = () => rej(firstErr);
+                        img.src = reader.result;
+                    };
+                    reader.onerror = () => rej(firstErr);
+                    reader.readAsDataURL(file);
+                });
+            }
             pendingLogPhotos.push(compressed);
         } catch (err) {
-            failedCount++;
-            console.warn('Photo compression failed:', err);
+            failedNames.push(file.name || 'image');
+            console.warn('Photo compression failed:', file.name, err);
         } finally {
             isCompressingPhotos = Math.max(0, isCompressingPhotos - 1);
             renderLogPhotoPreviews();
@@ -1846,10 +1884,44 @@ window.handleLogPhotoSelect = async (event) => {
         }
     }
 
-    if (failedCount > 0) {
-        showMessage('Unsupported Photo Format', `${failedCount} image(s) could not be processed. Please try JPG, PNG, or WebP photos.`);
+    if (failedNames.length > 0) {
+        const isHeic = failedNames.some(n => /\.heic$/i.test(n) || /\.heif$/i.test(n));
+        showMessage(
+            'Photo Could Not Be Loaded',
+            isHeic
+                ? `Apple HEIC photos (${failedNames.join(', ')}) cannot be decoded directly in Chrome/Firefox. In Apple Photos, drag the photo to your Desktop first (which converts it to JPG) or take a screenshot.`
+                : `Could not process: ${failedNames.join(', ')}. Try JPG, PNG, WebP, or paste a screenshot with Ctrl/Cmd+V.`
+        );
+    }
+}
+
+window.handleLogPhotoSelect = async (event) => {
+    const files = event.target.files;
+    await processSelectedPhotoFiles(files);
+    event.target.value = '';
+};
+
+window.handleLogPhotoDrop = async (event) => {
+    event.preventDefault();
+    event.currentTarget.classList.remove('border-primary', 'bg-blue-50');
+    if (event.dataTransfer?.files?.length) {
+        await processSelectedPhotoFiles(event.dataTransfer.files);
     }
 };
+
+// Allow pasting screenshots or copied images directly while on the Log Hours tab
+document.addEventListener('paste', async (event) => {
+    if (activeTab !== 'log') return;
+    const items = Array.from(event.clipboardData?.items || []);
+    const imageFiles = items
+        .filter(item => item.type && item.type.startsWith('image/'))
+        .map(item => item.getAsFile())
+        .filter(Boolean);
+    if (imageFiles.length) {
+        event.preventDefault();
+        await processSelectedPhotoFiles(imageFiles);
+    }
+});
 
 function renderLogPhotoPreviews() {
     const wrap = document.getElementById('log-photo-previews');
