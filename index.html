@@ -16,17 +16,16 @@
 <!-- jsPDF & AutoTable for PDF Exports -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
     theme: {
-        extend: {
-            fontFamily: {
-                sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            },
-            colors: {
+            extend: {
+                        fontFamily: {
+                                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                                                    },
+                                                                colors: {
                 primary: '#0f2b5b',
                 primary_light: '#1d4486',
                 accent_orange: '#f97316',
@@ -996,6 +995,16 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
     </div>
 </div>
 
+<!-- Photo Lightbox Modal -->
+<div id="photo-lightbox-modal" onclick="closePhotoLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full flex flex-col items-center">
+        <button type="button" onclick="closePhotoLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+            <i class="fa-solid fa-xmark mr-1"></i>Close
+        </button>
+        <img id="photo-lightbox-img" src="" alt="Full-size build photo" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/20 bg-black">
+    </div>
+</div>
+
 <!-- ============================================================ -->
 <!-- APPLICATION JAVASCRIPT (FIREBASE FIRESTORE REAL-TIME SYNC)   -->
 <!-- ============================================================ -->
@@ -1079,6 +1088,7 @@ let selectedMentorSignupSubteams = new Set([SUBTEAMS[0]]);
 let selectedMeetingSubteams = new Set(SUBTEAMS);
 let selectedMeetingMentors = new Set();
 let pendingLogPhotos = [];
+let isCompressingPhotos = 0;
 let lastSyncTimestamp = null;
 let seededDefaultProject = false;
 let confirmResolver = null;
@@ -1212,6 +1222,25 @@ window.closeMessageModal = () => {
     modal.classList.remove('flex');
 };
 
+window.openPhotoLightbox = (src) => {
+    const img = document.getElementById('photo-lightbox-img');
+    const modal = document.getElementById('photo-lightbox-modal');
+    if (!img || !modal || !src) return;
+    img.src = src;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+};
+
+window.closePhotoLightbox = () => {
+    const modal = document.getElementById('photo-lightbox-modal');
+    const img = document.getElementById('photo-lightbox-img');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+    if (img) img.src = '';
+};
+
 // ============================================================
 // FIREBASE FIRESTORE SYNC ENGINE
 // ============================================================
@@ -1300,12 +1329,14 @@ async function pushToCloud(action, payload, options = {}) {
         }
         lastSyncTimestamp = new Date();
         setSyncUiStatus('synced', 'Live Sync');
+        return true;
     } catch (err) {
         console.error(`Firestore ${action} error:`, err);
         setSyncUiStatus('error', 'Sync Error');
         if (options.showErrors !== false) {
             showMessage('Firebase Sync Notice', `Could not save to Firestore (${err.message}). Make sure your Firestore Rules are published.`);
         }
+        return false;
     }
 }
 
@@ -1627,62 +1658,222 @@ function renderDashboard() {
     recentLogsEl.innerHTML = sortedLogs.length ? sortedLogs.slice(0, 6).map(l => {
         const st = state.students.find(s => s.id === l.studentId);
         const name = st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (l.studentName || 'Member');
+        const photos = Array.isArray(l.photos) ? l.photos.filter(Boolean) : [];
         return `
-            <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="font-bold text-xs text-gray-800">${escapeHtml(name)} <span class="font-normal text-gray-500">&bull; ${escapeHtml(l.date || '')}</span></p>
-                    <p class="text-xs text-gray-600 line-clamp-2 mt-0.5">${escapeHtml(l.description || '')}</p>
+            <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="font-bold text-xs text-gray-800">${escapeHtml(name)} <span class="font-normal text-gray-500">&bull; ${escapeHtml(l.date || '')}</span></p>
+                        <p class="text-xs text-gray-600 line-clamp-2 mt-0.5">${escapeHtml(l.description || '')}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold shrink-0">${(parseFloat(l.hours) || 0).toFixed(1)}h</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold shrink-0">${(parseFloat(l.hours) || 0).toFixed(1)}h</span>
+                ${photos.length ? `
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${photos.map(src => `<img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Build photo" class="w-12 h-12 rounded-lg object-cover border border-gray-200 cursor-pointer hover:opacity-85 transition">`).join('')}
+                    </div>
+                ` : ''}
             </div>
         `;
     }).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No build hours logged yet.</p>`;
 }
 
 // ============================================================
-// KANBAN VIEW & TASK MODAL
+// KANBAN BOARD VIEW & TASK CRUD
 // ============================================================
 function renderKanban() {
     const projSel = document.getElementById('kanban-project-select');
-    const prevVal = projSel.value || 'all';
-    projSel.innerHTML = `<option value="all">All Projects</option>` + state.projects.map(p =>
-        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
-    ).join('');
-    projSel.value = state.projects.some(p => p.id === prevVal) ? prevVal : 'all';
+    if (projSel) {
+        const prev = projSel.value || 'all';
+        projSel.innerHTML = `<option value="all">All Projects</option>` + state.projects.map(p =>
+            `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
+        ).join('');
+        projSel.value = (prev === 'all' || state.projects.some(p => p.id === prev)) ? prev : 'all';
+    }
 
-    const selectedProj = projSel.value;
-    const activeTasks = state.tasks.filter(t => !t.archived && (selectedProj === 'all' || t.projectId === selectedProj));
+    const selectedProj = projSel ? projSel.value : 'all';
+    const statuses = ['todo', 'in_progress', 'done'];
+    const nowMs = Date.now();
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
-    ['todo', 'in_progress', 'done'].forEach(col => {
-        const list = activeTasks.filter(t => (t.status || 'todo') === col);
-        document.getElementById(`count-${col}`).textContent = list.length;
-        const container = document.getElementById(`list-${col}`);
+    statuses.forEach(st => {
+        const listEl = document.getElementById(`list-${st}`);
+        const countEl = document.getElementById(`count-${st}`);
+        const tasks = state.tasks.filter(t =>
+            !t.archived &&
+            (t.status || 'todo') === st &&
+            (selectedProj === 'all' || t.projectId === selectedProj)
+        );
 
-        container.innerHTML = list.length ? list.map(t => {
+        if (countEl) countEl.textContent = String(tasks.length);
+        if (!listEl) return;
+
+        if (!tasks.length) {
+            listEl.innerHTML = `<p class="text-xs text-gray-400 italic text-center py-8">No tasks in this column.</p>`;
+            return;
+        }
+
+        listEl.innerHTML = tasks.map(t => {
             const assignees = (t.assignees || [])
-                .map(id => state.students.find(s => s.id === id))
-                .filter(Boolean)
-                .map(s => s.name);
+                .map(uid => state.students.find(s => s.id === uid))
+                .filter(Boolean);
+            const lastTouchedMs = new Date(t.updatedAt || t.createdAt || 0).getTime();
+            const isStale = st !== 'done' && lastTouchedMs > 0 && (nowMs - lastTouchedMs) >= THREE_DAYS_MS;
+
             return `
-                <div draggable="true" ondragstart="dragTask(event, '${escapeJsAttr(t.id)}')" onclick="openTaskModal('${escapeJsAttr(t.id)}')" class="task-card bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition space-y-2">
+                <div draggable="true"
+                    ondragstart="draggedTaskId = '${escapeJsAttr(t.id)}'; event.dataTransfer.setData('text/plain', '${escapeJsAttr(t.id)}');"
+                    onclick="openTaskModal('${escapeJsAttr(t.id)}')"
+                    class="task-card bg-white rounded-xl p-3.5 shadow-sm border border-gray-200 hover:border-primary transition space-y-2">
                     <div class="flex items-start justify-between gap-2">
-                        <h4 class="font-bold text-sm text-gray-800 leading-snug">${escapeHtml(t.title)}</h4>
-                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-primary text-[10px] font-bold shrink-0">${escapeHtml(t.subteam || 'Team')}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-blue-50 text-primary text-[10px] font-bold">${escapeHtml(t.subteam || 'Team')}</span>
+                        ${isStale ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold"><i class="fa-solid fa-hourglass-half mr-0.5"></i>Stale</span>` : ''}
                     </div>
+                    <p class="font-bold text-sm text-gray-800">${escapeHtml(t.title)}</p>
                     ${t.description ? `<p class="text-xs text-gray-500 line-clamp-2">${escapeHtml(t.description)}</p>` : ''}
-                    <div class="flex items-center justify-between text-[11px] text-gray-500 pt-1 border-t border-gray-100">
-                        <span class="truncate max-w-[65%]"><i class="fa-solid fa-user-group mr-1 text-gray-400"></i>${assignees.length ? escapeHtml(assignees.join(', ')) : 'Unassigned'}</span>
-                        ${t.deadline ? `<span class="font-semibold text-gray-600"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(t.deadline)}</span>` : ''}
+                    <div class="flex items-center justify-between pt-1 text-[11px] text-gray-500">
+                        <span>${t.deadline ? `<i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(t.deadline)}` : 'No deadline'}</span>
+                        <span class="truncate max-w-[130px] font-medium text-gray-600">${assignees.length ? escapeHtml(assignees.map(a => a.name.split(' ')[0]).join(', ')) : 'Unassigned'}</span>
                     </div>
                 </div>
             `;
-        }).join('') : `<p class="text-xs text-gray-400 italic text-center py-8">No tasks here</p>`;
+        }).join('');
     });
 }
 
-window.dragTask = (ev, taskId) => {
-    draggedTaskId = taskId;
-    ev.dataTransfer.setData('text/plain', taskId);
+function compressImageFile(file, maxDim = 720, quality = 0.65, maxBytes = 220 * 1024) {
+    return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                let { width, height } = img;
+                if (width > maxDim || height > maxDim) {
+                    if (width > height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                let curW = Math.max(1, width);
+                let curH = Math.max(1, height);
+                let curQ = quality;
+                let dataUrl = '';
+
+                // Adaptively shrink quality/resolution so 3 photos always fit inside Firestore's 1 MB document limit
+                for (let attempt = 0; attempt < 6; attempt++) {
+                    canvas.width = curW;
+                    canvas.height = curH;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, curW, curH);
+                    ctx.drawImage(img, 0, 0, curW, curH);
+                    dataUrl = canvas.toDataURL('image/jpeg', curQ);
+                    if (dataUrl.length <= maxBytes) break;
+                    curQ = Math.max(0.32, curQ - 0.12);
+                    curW = Math.max(240, Math.round(curW * 0.8));
+                    curH = Math.max(240, Math.round(curH * 0.8));
+                }
+
+                URL.revokeObjectURL(objectUrl);
+                resolve(dataUrl);
+            } catch (err) {
+                URL.revokeObjectURL(objectUrl);
+                reject(err);
+            }
+        };
+        img.onerror = (err) => {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+        };
+        img.src = objectUrl;
+    });
+}
+
+function updateLogPhotoUiState() {
+    const statusEl = document.getElementById('log-photo-status');
+    const submitBtn = document.querySelector('#log-form button[type="submit"]');
+    if (isCompressingPhotos > 0) {
+        if (statusEl) statusEl.textContent = 'Compressing photo(s) for Firebase... please wait';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        }
+    } else {
+        if (statusEl) {
+            statusEl.textContent = pendingLogPhotos.length
+                ? `${pendingLogPhotos.length}/3 photo(s) ready to save`
+                : 'Up to 3 photos per log (auto-compressed for fast sync)';
+        }
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
+    }
+}
+
+window.handleLogPhotoSelect = async (event) => {
+    const remainingSlots = 3 - pendingLogPhotos.length;
+    if (remainingSlots <= 0) {
+        showMessage('Photo Limit Reached', 'You can attach up to 3 photos per hours log.');
+        event.target.value = '';
+        return;
+    }
+
+    const files = Array.from(event.target.files || []).slice(0, remainingSlots);
+    event.target.value = '';
+    if (!files.length) return;
+
+    isCompressingPhotos += files.length;
+    updateLogPhotoUiState();
+
+    let failedCount = 0;
+    for (const file of files) {
+        try {
+            const compressed = await compressImageFile(file);
+            pendingLogPhotos.push(compressed);
+        } catch (err) {
+            failedCount++;
+            console.warn('Photo compression failed:', err);
+        } finally {
+            isCompressingPhotos = Math.max(0, isCompressingPhotos - 1);
+            renderLogPhotoPreviews();
+            updateLogPhotoUiState();
+        }
+    }
+
+    if (failedCount > 0) {
+        showMessage('Unsupported Photo Format', `${failedCount} image(s) could not be processed. Please try JPG, PNG, or WebP photos.`);
+    }
+};
+
+function renderLogPhotoPreviews() {
+    const wrap = document.getElementById('log-photo-previews');
+    if (!wrap) return;
+    if (!pendingLogPhotos.length) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+    }
+    wrap.classList.remove('hidden');
+    wrap.innerHTML = pendingLogPhotos.map((src, idx) => `
+        <div class="relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100">
+            <img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Attached build photo" class="w-full h-full object-cover cursor-pointer">
+            <button type="button" onclick="removePendingPhoto(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center hover:bg-red-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    `).join('');
+}
+
+window.removePendingPhoto = (idx) => {
+    pendingLogPhotos.splice(idx, 1);
+    renderLogPhotoPreviews();
+    updateLogPhotoUiState();
 };
 
 window.allowDrop = (ev) => {
@@ -1861,74 +2052,6 @@ window.populateLogTasks = () => {
     ).join('');
 };
 
-function compressImageFile(file, maxDim = 900, quality = 0.65) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-                let { width, height } = img;
-                if (width > maxDim || height > maxDim) {
-                    if (width > height) {
-                        height = Math.round((height * maxDim) / width);
-                        width = maxDim;
-                    } else {
-                        width = Math.round((width * maxDim) / height);
-                        height = maxDim;
-                    }
-                }
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.onerror = reject;
-            img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-window.handleLogPhotoSelect = async (event) => {
-    const files = Array.from(event.target.files || []).slice(0, 3 - pendingLogPhotos.length);
-    for (const file of files) {
-        try {
-            const compressed = await compressImageFile(file);
-            pendingLogPhotos.push(compressed);
-        } catch (err) {
-            console.warn('Photo compression failed:', err);
-        }
-    }
-    event.target.value = '';
-    renderLogPhotoPreviews();
-};
-
-function renderLogPhotoPreviews() {
-    const wrap = document.getElementById('log-photo-previews');
-    if (!wrap) return;
-    if (!pendingLogPhotos.length) {
-        wrap.classList.add('hidden');
-        wrap.innerHTML = '';
-        return;
-    }
-    wrap.classList.remove('hidden');
-    wrap.innerHTML = pendingLogPhotos.map((src, idx) => `
-        <div class="relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100">
-            <img src="${src}" alt="Attached build photo" class="w-full h-full object-cover">
-            <button type="button" onclick="removePendingPhoto(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center hover:bg-red-600">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-    `).join('');
-}
-
-window.removePendingPhoto = (idx) => {
-    pendingLogPhotos.splice(idx, 1);
-    renderLogPhotoPreviews();
-};
-
 // ============================================================
 // RECAPS VIEW
 // ============================================================
@@ -1994,7 +2117,7 @@ window.generateRecap = () => {
                         ${l.blockers ? `<p class="text-xs text-red-700 bg-red-50 border border-red-100 px-3 py-2 rounded-xl"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
                         ${Array.isArray(l.photos) && l.photos.length ? `
                             <div class="grid grid-cols-3 gap-2 pt-1">
-                                ${l.photos.map(src => `<img src="${src}" alt="Build photo" class="rounded-xl border border-gray-200 h-28 w-full object-cover">`).join('')}
+                                ${l.photos.map(src => `<img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Build photo" class="rounded-xl border border-gray-200 h-28 w-full object-cover cursor-pointer hover:opacity-90 transition">`).join('')}
                             </div>
                         ` : ''}
                     </div>
@@ -2126,13 +2249,18 @@ window.renderStudentOverview = () => {
     } else {
         const sorted = [...logs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         container.innerHTML = sorted.length ? sorted.map(l => `
-            <div class="bg-white rounded-2xl border border-gray-200 p-4 space-y-1.5">
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 space-y-2">
                 <div class="flex justify-between text-xs text-gray-500">
                     <span>${escapeHtml(l.date || '')}</span>
                     <span class="font-extrabold text-orange-700">${(parseFloat(l.hours) || 0).toFixed(2)} hrs</span>
                 </div>
                 <p class="text-sm text-gray-800">${escapeHtml(l.description || '')}</p>
                 ${l.blockers ? `<p class="text-xs text-red-600"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
+                ${Array.isArray(l.photos) && l.photos.length ? `
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        ${l.photos.map(src => `<img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Build photo" class="rounded-xl border border-gray-200 h-24 w-full object-cover cursor-pointer hover:opacity-90 transition">`).join('')}
+                    </div>
+                ` : ''}
             </div>
         `).join('') : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400 italic">No logs recorded for this member yet.</div>`;
     }
@@ -3245,35 +3373,49 @@ function initApp() {
         const assignees = Array.from(document.querySelectorAll('.task-assignee-cb:checked'))
             .map(cb => cb.value)
             .filter(uid => activeIds.has(uid));
+        const existing = id ? state.tasks.find(t => t.id === id) : null;
+        const nowIso = new Date().toISOString();
         const payload = {
             id: id || generateId('tsk'),
             title: document.getElementById('task-title').value.trim(),
             projectId: document.getElementById('task-project').value,
             subteam: document.getElementById('task-subteam').value,
-            status: document.getElementById('task-status').value,
-            deadline: document.getElementById('task-deadline').value,
+            status: document.getElementById('task-status').value || 'todo',
+            deadline: document.getElementById('task-deadline').value || '',
             assignees,
             description: document.getElementById('task-desc').value.trim(),
-            archived: false,
-            updatedAt: new Date().toISOString()
+            archived: existing ? !!existing.archived : false,
+            createdAt: existing?.createdAt || nowIso,
+            updatedAt: nowIso
         };
+        if (!payload.title) return;
 
-        if (id) {
-            const idx = state.tasks.findIndex(t => t.id === id);
-            if (idx >= 0) state.tasks[idx] = { ...state.tasks[idx], ...payload };
+        if (existing) {
+            state.tasks = state.tasks.map(t => t.id === existing.id ? { ...t, ...payload } : t);
             pushToCloud('updateTask', payload);
         } else {
-            payload.createdAt = new Date().toISOString();
             state.tasks.push(payload);
             pushToCloud('createTask', payload);
         }
+
         closeTaskModal();
         renderAll();
     });
 
-    document.getElementById('log-form').addEventListener('submit', (e) => {
+    document.getElementById('log-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!currentUser || currentUser.role === 'mentor') return;
+        if (isCompressingPhotos > 0) {
+            showMessage('Photos Still Processing', 'Please wait a moment for your photo(s) to finish compressing before submitting.');
+            return;
+        }
+
+        const submitBtn = document.querySelector('#log-form button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving to Firebase...';
+        }
+
         const newLog = {
             id: generateId('log'),
             studentId: currentUser.id,
@@ -3288,14 +3430,27 @@ function initApp() {
             photos: [...pendingLogPhotos],
             createdAt: new Date().toISOString()
         };
-        state.logs.push(newLog);
+
+        const saved = await pushToCloud('createLog', newLog);
+
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Hours Log';
+        }
+
+        if (!saved) return;
+
+        if (!state.logs.some(l => l.id === newLog.id)) {
+            state.logs.push(newLog);
+        }
+        const photoCount = newLog.photos.length;
         pendingLogPhotos = [];
         renderLogPhotoPreviews();
+        updateLogPhotoUiState();
         document.getElementById('log-form').reset();
         document.getElementById('log-date').value = getTodayStr();
-        pushToCloud('createLog', newLog);
         renderAll();
-        showMessage('Hours Logged', `Recorded ${newLog.hours.toFixed(2)} hours for ${currentUser.name}.`);
+        showMessage('Hours Logged', `Recorded ${newLog.hours.toFixed(2)} hours${photoCount ? ` with ${photoCount} photo(s)` : ''} for ${currentUser.name}.`);
         switchTab('dashboard');
     });
 
