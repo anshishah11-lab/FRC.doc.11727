@@ -365,7 +365,7 @@ body .cs-trigger:hover { border-color: #9aa7ba; }
 }
 .cs.is-open .cs-trigger::before { transform: scaleY(1); }
 .cs-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cs-label.is-placeholder { color: #8f9bad; }
+.cs-label.is-placeholder { color: #5f6d82; }
 .cs-chev { flex: none; color: var(--muted); transition: transform .28s var(--ease), color .2s; }
 .cs.is-open .cs-chev { transform: rotate(180deg); color: var(--orange); }
 .cs-compact .cs-trigger { min-height: 28px; padding: 0 8px; font-size: 12px; border-color: transparent; background: transparent; }
@@ -483,7 +483,179 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- Theme Variables & Dark Mode ---------- */
+:root {
+    --bg: #eceff4;
+    --surface: #ffffff;
+    --surface-2: #f4f6f9;
+    --surface-3: #e8ecf2;
+    --ink: #0e1520;
+    --ink-2: #364155;
+    --graphite: #101a2c;
+    --graphite-2: #18263d;
+    --paper: #eceff4;
+    --line: #d3dae4;
+    --line-strong: #b9c3d1;
+    --muted: #667388;
+    --grid-line: rgba(16, 26, 44, .05);
+    --orange: #ff6b1a;
+    --cyan: #19c3e6;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+}
+[data-theme="dark"] {
+    --bg: #080d16;
+    --surface: #101826;
+    --surface-2: #162235;
+    --surface-3: #1c2a42;
+    --ink: #eef2f8;
+    --ink-2: #c5d0e0;
+    --paper: #080d16;
+    --line: #23334d;
+    --line-strong: #334868;
+    --muted: #8a9ab3;
+    --grid-line: rgba(255, 255, 255, .032);
+    color-scheme: dark;
+}
+body {
+    background-color: var(--bg);
+    color: var(--ink);
+    background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    transition: background-color .22s ease, color .22s ease;
+}
+
+/* Dark mode surface & utility overrides */
+[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
+[data-theme="dark"] .bg-gray-50,
+[data-theme="dark"] .bg-gray-100 { background-color: var(--surface-2) !important; }
+[data-theme="dark"] .bg-gray-200 { background-color: var(--surface-3) !important; }
+[data-theme="dark"] .hover\:bg-gray-50:hover,
+[data-theme="dark"] .hover\:bg-gray-100:hover,
+[data-theme="dark"] .hover\:bg-gray-200:hover,
+[data-theme="dark"] .hover\:bg-gray-300:hover { background-color: var(--surface-3) !important; }
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-gray-800 { color: var(--ink) !important; }
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] .text-gray-600 { color: var(--ink-2) !important; }
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-gray-400 { color: var(--muted) !important; }
+[data-theme="dark"] .text-primary { color: #67b6ff !important; }
+[data-theme="dark"] .border-gray-100,
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-gray-300,
+[data-theme="dark"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--line) !important; }
+[data-theme="dark"] .bg-blue-50, [data-theme="dark"] .bg-blue-50\/50, [data-theme="dark"] .bg-blue-50\/60, [data-theme="dark"] .bg-blue-50\/70 { background-color: rgba(25, 195, 230, .09) !important; }
+[data-theme="dark"] .border-blue-200 { border-color: rgba(25, 195, 230, .28) !important; }
+[data-theme="dark"] .bg-cyan-50, [data-theme="dark"] .bg-cyan-50\/40, [data-theme="dark"] .bg-cyan-50\/50 { background-color: rgba(25, 195, 230, .1) !important; }
+[data-theme="dark"] .border-cyan-200 { border-color: rgba(25, 195, 230, .28) !important; }
+[data-theme="dark"] .text-cyan-900, [data-theme="dark"] .text-cyan-800 { color: #7be3f7 !important; }
+[data-theme="dark"] .bg-amber-50, [data-theme="dark"] .bg-amber-50\/50 { background-color: rgba(255, 107, 26, .1) !important; }
+[data-theme="dark"] .border-amber-200 { border-color: rgba(255, 107, 26, .3) !important; }
+[data-theme="dark"] .text-amber-900, [data-theme="dark"] .text-amber-800 { color: #ffba8c !important; }
+[data-theme="dark"] .bg-red-50, [data-theme="dark"] .bg-red-50\/50 { background-color: rgba(229, 72, 77, .12) !important; }
+[data-theme="dark"] .border-red-100, [data-theme="dark"] .border-red-200 { border-color: rgba(229, 72, 77, .32) !important; }
+[data-theme="dark"] .text-red-900, [data-theme="dark"] .text-red-700 { color: #ff999d !important; }
+[data-theme="dark"] .bg-emerald-50, [data-theme="dark"] .bg-green-50, [data-theme="dark"] .bg-green-50\/70 { background-color: rgba(23, 166, 115, .12) !important; }
+[data-theme="dark"] .border-green-200, [data-theme="dark"] .border-emerald-200 { border-color: rgba(23, 166, 115, .32) !important; }
+[data-theme="dark"] .text-green-800, [data-theme="dark"] .text-emerald-800, [data-theme="dark"] .text-emerald-700 { color: #6ee7b7 !important; }
+[data-theme="dark"] .bg-orange-100 { background-color: rgba(255, 107, 26, .18) !important; color: #ff9e66 !important; }
+[data-theme="dark"] .text-orange-800 { color: #ff9e66 !important; }
+[data-theme="dark"] .bg-blue-100 { background-color: rgba(25, 195, 230, .18) !important; color: #7be3f7 !important; }
+[data-theme="dark"] .bg-cyan-100 { background-color: rgba(25, 195, 230, .18) !important; color: #7be3f7 !important; }
+[data-theme="dark"] .bg-amber-100, [data-theme="dark"] .bg-amber-200\/80 { background-color: rgba(255, 107, 26, .22) !important; color: #ffba8c !important; }
+[data-theme="dark"] .bg-red-100, [data-theme="dark"] .bg-red-200\/80 { background-color: rgba(229, 72, 77, .22) !important; color: #ff999d !important; }
+[data-theme="dark"] .bg-emerald-100, [data-theme="dark"] .bg-green-200 { background-color: rgba(23, 166, 115, .22) !important; color: #6ee7b7 !important; }
+[data-theme="dark"] ::-webkit-scrollbar-track { background: #0c1320; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #293a57; border-color: #0c1320; }
+[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
+[data-theme="dark"] textarea { background-color: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
+[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=file]):hover,
+[data-theme="dark"] textarea:hover { border-color: #4b658d; }
+[data-theme="dark"] .sheet-cell-input { background: transparent !important; border-color: transparent !important; }
+[data-theme="dark"] .sheet-cell-input:hover { background: var(--surface-3) !important; }
+[data-theme="dark"] .sheet-cell-input:focus { background: var(--surface) !important; border-color: var(--orange) !important; }
+[data-theme="dark"] .auth-tabs { background: var(--surface-2); border-bottom-color: var(--line); }
+[data-theme="dark"] body .auth-tab.is-active { background: var(--surface); color: var(--ink); }
+[data-theme="dark"] .kanban-col { background: var(--surface-2) !important; border-color: var(--line) !important; }
+[data-theme="dark"] .task-card { background: var(--surface) !important; border-color: var(--line) !important; }
+[data-theme="dark"] body .cs-trigger { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
+[data-theme="dark"] body .cs-trigger:hover { border-color: #4b658d; }
+[data-theme="dark"] .cs-panel { background: var(--surface-2); border-color: var(--line-strong); box-shadow: 0 22px 44px -14px rgba(0,0,0,.75); }
+[data-theme="dark"] body .cs-opt { color: var(--ink-2); }
+[data-theme="dark"] body .cs-opt:hover, [data-theme="dark"] body .cs-opt.is-active { background: var(--surface-3); }
+[data-theme="dark"] body .cs-opt[aria-selected="true"] { color: var(--ink); }
+[data-theme="dark"] body #log-photo-dropzone { background: var(--surface-2); border-color: var(--line-strong); }
+[data-theme="dark"] body #log-photo-dropzone:hover { background: rgba(255, 107, 26, .09); border-color: var(--orange); }
+[data-theme="dark"] body button[class*="bg-emerald-50"],
+[data-theme="dark"] body button[class*="bg-red-50"] { background-color: var(--surface-2) !important; color: var(--ink) !important; border-color: var(--line-strong) !important; }
+[data-theme="dark"] body button[class*="bg-emerald-50"]:hover,
+[data-theme="dark"] body button[class*="bg-red-50"]:hover { background-color: var(--surface-3) !important; }
+[data-theme="dark"] body .bg-white.rounded-2xl,
+[data-theme="dark"] body .bg-white.rounded-3xl { box-shadow: 0 1px 0 rgba(0,0,0,.3), 0 16px 32px -20px rgba(0,0,0,.7); }
+[data-theme="dark"] body button.bg-primary { background-color: var(--orange) !important; color: #fff !important; }
+[data-theme="dark"] body button.bg-primary:hover { background-color: #ff7f38 !important; }
+[data-theme="dark"] .hour-stepper-btn { background: var(--surface-3); color: var(--ink); border-color: var(--line-strong); }
+[data-theme="dark"] .hour-stepper-btn:hover { background: var(--orange); color: #fff; }
+
+/* ---------- Panel Corner Tab vs Full-Width Strip Fix ---------- */
+body .bg-white.rounded-2xl::before, body .bg-white.rounded-3xl::before { top: 0; }
+body .bg-white.rounded-2xl.no-corner-tab::before,
+body .bg-white.rounded-2xl:has(> .checkered-strip-subtle, > .racing-accent-bar, > .checkered-strip, > .auth-brand)::before { display: none; }
+
+/* ---------- Nav Hover Clipping Fix & Nav Consistency ---------- */
+body nav .nav-scroll-strip { padding-top: 6px; padding-bottom: 6px; margin-top: -6px; margin-bottom: -6px; }
+body nav #nav-admin-login-btn:hover { color: #fff; }
+body nav #nav-log-hours-btn.is-active { box-shadow: 0 0 0 2px rgba(255, 255, 255, .45), 0 2px 0 rgba(0,0,0,.3); }
+
+/* ---------- Hours Stepper ---------- */
+.hour-stepper { display: flex; align-items: stretch; }
+.hour-stepper input { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; text-align: left; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+.hour-stepper-arrows { display: flex; flex-direction: column; width: 34px; flex: none; }
+.hour-stepper-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid #c3ccd8; border-left: 0; color: var(--ink);
+    border-radius: 0 !important; padding: 0; line-height: 1;
+    transition: background-color .14s, color .14s;
+}
+.hour-stepper-btn:first-child { border-top-right-radius: 4px !important; border-bottom: 0; }
+.hour-stepper-btn:last-child { border-bottom-right-radius: 4px !important; }
+.hour-stepper-btn:hover { background: var(--orange); color: #fff; transform: none !important; box-shadow: none !important; }
+.hour-stepper-btn:active { background: #e0580f; color: #fff; transform: none !important; }
+
+/* ---------- Layered Modals & Transitions ---------- */
+body > div.fixed.inset-0:not(.hidden) {
+    background: rgba(8, 14, 26, .66);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    animation: fade-in .2s ease-out;
+}
+body > div.fixed.inset-0:not(.hidden) > div { animation: modal-in .28s var(--ease); }
+#photo-lightbox-modal:not(.hidden) { background: rgba(5, 9, 17, .78) !important; }
+#post-detail-modal.is-backgrounded { filter: brightness(.55) blur(1.5px); transition: filter .22s ease; }
+
+/* ---------- Attachment Strip & Hover Filename ---------- */
+.att-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-behavior: smooth; }
+.att-thumb { position: relative; flex: none; width: 112px; height: 112px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface-2); cursor: pointer; }
+.att-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s var(--ease); }
+.att-thumb:hover img { transform: scale(1.05); }
+.att-name-tip {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 6px;
+    background: linear-gradient(to top, rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .52) 58%, transparent 100%);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transform: translateY(4px); transition: opacity .18s, transform .18s;
+    pointer-events: none;
+}
+.att-thumb:hover .att-name-tip { opacity: 1; transform: translateY(0); }
+
+/* ---------- Post Card Hover ---------- */
+.hour-post-card { cursor: pointer; transition: transform .18s var(--ease), border-color .18s, box-shadow .18s; }
+.hour-post-card:hover { transform: translateY(-2px); border-color: var(--orange) !important; }
+
 </style>
+<script>try{if(localStorage.getItem('slipstream_theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
 <body class="min-h-screen antialiased selection:bg-accent_orange/20 selection:text-primary">
 
@@ -603,11 +775,11 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 nav-scroll-strip">
                     <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Dashboard</button>
                     <button type="button" data-tab="kanban" onclick="switchTab('kanban')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Tasks</button>
                     <button type="button" id="nav-log-hours-btn" data-tab="log" onclick="switchTab('log')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-accent_orange hover:bg-orange-600 transition whitespace-nowrap shadow-sm">+ Log Hours</button>
-                    <button type="button" data-tab="recaps" onclick="switchTab('recaps')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Recaps</button>
+                    <button type="button" data-tab="recaps" onclick="switchTab('recaps')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Hour Posts</button>
                     <button type="button" data-tab="student" onclick="switchTab('student')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Leaderboard</button>
                     <button type="button" id="nav-admin-btn" data-tab="admin" onclick="switchTab('admin')" class="hidden nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 transition whitespace-nowrap">
                         <i class="fa-solid fa-shield-halved mr-1 text-accent_cyan"></i>Admin
@@ -618,6 +790,10 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition shrink-0" title="Toggle dark mode" aria-label="Toggle dark mode">
+                        <svg id="theme-icon-sun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                        <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
                     <button type="button" onclick="openEditProfileModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition" title="Edit Profile">
                         <i class="fa-solid fa-user-circle text-accent_cyan"></i>
                         <span id="nav-user-name">Member</span>
@@ -743,8 +919,8 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
         <!-- ======================================================== -->
         <!-- LOG HOURS VIEW                                           -->
         <!-- ======================================================== -->
-        <section id="view-log" class="tab-content max-w-2xl mx-auto">
-            <div id="mentor-log-blocked-notice" class="hidden bg-white rounded-2xl shadow-md border border-cyan-200 p-6 sm:p-8 text-center space-y-3">
+        <section id="view-log" class="tab-content w-full">
+            <div id="mentor-log-blocked-notice" class="hidden bg-white rounded-2xl shadow-md border border-cyan-200 p-6 sm:p-8 text-center space-y-3 max-w-xl mx-auto">
                 <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-accent_cyan flex items-center justify-center mx-auto text-xl">
                     <i class="fa-solid fa-chalkboard-user"></i>
                 </div>
@@ -756,73 +932,93 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
             <div id="student-log-form-wrap" class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 sm:p-8">
                 <h1 class="text-2xl font-black text-gray-800 mb-6">Log hours</h1>
 
-                <form id="log-form" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <form id="log-form" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+                    <!-- Left: Metadata & Attachments -->
+                    <div class="md:col-span-5 space-y-4 flex flex-col">
                         <div>
-                            <label for="log-project" class="block text-xs font-bold text-gray-700 uppercase mb-1">Project</label>
-                            <select id="log-project" required onchange="populateLogTasks()" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary bg-white"></select>
+                            <label for="log-title" class="block text-xs font-bold text-gray-700 uppercase mb-1">Title</label>
+                            <input type="text" id="log-title" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                         </div>
-                        <div>
-                            <label for="log-task-link" class="block text-xs font-bold text-gray-700 uppercase mb-1">Task</label>
-                            <select id="log-task-link" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary bg-white"></select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="log-date" class="block text-xs font-bold text-gray-700 uppercase mb-1">Date</label>
-                            <input type="date" id="log-date" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
-                        </div>
-                        <div>
-                            <label for="log-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Hours</label>
-                            <input type="number" id="log-hours" step="0.25" min="0.25" max="24" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="log-task" class="block text-xs font-bold text-gray-700 uppercase mb-1">Work done</label>
-                        <textarea id="log-task" rows="3" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"></textarea>
-                    </div>
-                    <div>
-                        <label for="log-blockers" class="block text-xs font-bold text-gray-700 uppercase mb-1">Blockers</label>
-                        <input type="text" id="log-blockers" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Photos</label>
-                        <input type="file" id="log-photos" accept="image/*" multiple onchange="handleLogPhotoSelect(event)" class="hidden">
-                        <div id="log-photo-dropzone" onclick="document.getElementById('log-photos').click()" ondragover="event.preventDefault(); this.classList.add('border-primary','bg-blue-50');" ondragleave="this.classList.remove('border-primary','bg-blue-50');" ondrop="handleLogPhotoDrop(event)" class="cursor-pointer p-4 border-2 border-dashed border-blue-200 hover:border-primary bg-blue-50/40 hover:bg-blue-50/80 rounded-xl transition flex flex-col sm:flex-row items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5 text-primary text-xs font-bold">
-                                <i class="fa-solid fa-images text-accent_cyan text-base"></i>
-                                <span>Add photos</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="log-project" class="block text-xs font-bold text-gray-700 uppercase mb-1">Project</label>
+                                <select id="log-project" required onchange="populateLogTasks()" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary bg-white"></select>
                             </div>
-                            <span id="log-photo-status" class="text-[11px] text-gray-500">Max 3</span>
+                            <div>
+                                <label for="log-task-link" class="block text-xs font-bold text-gray-700 uppercase mb-1">Task</label>
+                                <select id="log-task-link" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary bg-white"></select>
+                            </div>
                         </div>
-                        <div id="log-photo-previews" class="grid grid-cols-3 gap-3 mt-3 hidden"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="log-date" class="block text-xs font-bold text-gray-700 uppercase mb-1">Date</label>
+                                <input type="date" id="log-date" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div>
+                                <label for="log-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Hours</label>
+                                <div class="hour-stepper">
+                                    <input type="text" id="log-hours" inputmode="decimal" required value="1" class="w-full px-3 py-2.5 border border-gray-300 text-sm outline-none">
+                                    <div class="hour-stepper-arrows">
+                                        <button type="button" class="hour-stepper-btn" onclick="stepLogHours(0.5)" aria-label="Increase hours by 0.5">
+                                            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6.5L5 3.5L8 6.5"/></svg>
+                                        </button>
+                                        <button type="button" class="hour-stepper-btn" onclick="stepLogHours(-0.5)" aria-label="Decrease hours by 0.5">
+                                            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3.5L5 6.5L8 3.5"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-1 flex flex-col justify-end">
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Photos &amp; PDFs</label>
+                            <input type="file" id="log-photos" accept="image/*,.heic,.heif,.webp,.avif,.bmp,.gif,.png,.jpg,.jpeg,application/pdf" multiple onchange="handleLogPhotoSelect(event)" class="hidden">
+                            <div id="log-photo-dropzone" onclick="document.getElementById('log-photos').click()" ondragover="event.preventDefault(); this.classList.add('border-primary','bg-blue-50');" ondragleave="this.classList.remove('border-primary','bg-blue-50');" ondrop="handleLogPhotoDrop(event)" class="cursor-pointer p-4 border-2 border-dashed border-blue-200 hover:border-primary bg-blue-50/40 hover:bg-blue-50/80 rounded-xl transition flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 text-primary text-xs font-bold">
+                                    <i class="fa-solid fa-images text-accent_cyan text-base"></i>
+                                    <span>Add photos or PDFs</span>
+                                </div>
+                                <span id="log-photo-status" class="text-[11px] font-mono text-gray-500">Max 10 MB</span>
+                            </div>
+                            <div id="log-photo-previews" class="att-strip mt-3 hidden"></div>
+                        </div>
                     </div>
-                    <button type="submit" class="w-full py-3 bg-primary hover:bg-primary_light text-white font-bold rounded-xl shadow-md transition text-sm">
-                        Submit
-                    </button>
+
+                    <!-- Right: Work Done + Blockers + Bottom-Right Submit -->
+                    <div class="md:col-span-7 flex flex-col gap-4">
+                        <div class="flex-1 flex flex-col">
+                            <label for="log-task" class="block text-xs font-bold text-gray-700 uppercase mb-1">Work done</label>
+                            <textarea id="log-task" required class="w-full flex-1 min-h-[260px] md:min-h-[360px] p-4 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary resize-none overflow-y-auto leading-relaxed"></textarea>
+                        </div>
+                        <div>
+                            <label for="log-blockers" class="block text-xs font-bold text-gray-700 uppercase mb-1">Blockers</label>
+                            <input type="text" id="log-blockers" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                        <div class="flex justify-end pt-1">
+                            <button type="submit" class="px-8 py-3 bg-primary hover:bg-primary_light text-white font-bold rounded-xl shadow-md transition text-sm">
+                                Submit
+                            </button>
+                        </div>
+                    </div>
                 </form>
             </div>
         </section>
 
         <!-- ======================================================== -->
-        <!-- RECAPS VIEW                                              -->
+        <!-- THE HOUR POSTS VIEW                                      -->
         <!-- ======================================================== -->
         <section id="view-recaps" class="tab-content space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-gray-800">Recaps</h1>
+                    <h1 class="text-2xl font-black text-gray-800">The Hour Posts</h1>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <select id="recap-timeframe" onchange="generateRecap()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-sm font-medium outline-none">
+                        <option value="all" selected>All Time</option>
                         <option value="today">Today</option>
-                        <option value="week" selected>Past 7 Days</option>
+                        <option value="week">Past 7 Days</option>
                         <option value="month">This Month</option>
-                        <option value="all">All Time</option>
                     </select>
                     <select id="recap-subteam" onchange="generateRecap()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-sm font-medium outline-none"></select>
-                    <button type="button" onclick="copyRecapSummary()" class="px-3.5 py-2 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-sm transition shadow-sm">
-                        <i class="fa-solid fa-copy mr-1"></i>Copy Summary
-                    </button>
                 </div>
             </div>
             <div id="recap-content" class="selectable space-y-4"></div>
@@ -845,7 +1041,7 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
             <div id="student-logs" class="selectable space-y-4"></div>
 
             <!-- Public Subteam Completed Meetings Leaderboard -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden no-corner-tab">
                 <div class="checkered-strip-subtle"></div>
                 <div class="p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -957,7 +1153,7 @@ body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover
             </div>
 
             <!-- Row 4: End-of-Meeting Multi-Subteam Tally & Dual Email Broadcast -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden no-corner-tab">
                 <div class="checkered-strip-subtle"></div>
                 <div class="p-6 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1278,7 +1474,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 </div>
 
 <!-- Confirm Modal -->
-<div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+<div id="confirm-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <h3 id="confirm-modal-title" class="text-lg font-black text-gray-800">Confirm</h3>
         <p id="confirm-modal-body" class="text-sm text-gray-600"></p>
@@ -1290,7 +1486,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 </div>
 
 <!-- Message / Broadcast Modal -->
-<div id="message-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+<div id="message-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <h3 id="message-modal-title" class="text-lg font-black text-gray-800">Notice</h3>
         <div id="message-modal-body" class="selectable text-sm text-gray-600 space-y-2"></div>
@@ -1300,13 +1496,39 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
     </div>
 </div>
 
-<!-- Photo Lightbox Modal -->
-<div id="photo-lightbox-modal" onclick="closePhotoLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
-    <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full flex flex-col items-center">
-        <button type="button" onclick="closePhotoLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
-            <i class="fa-solid fa-xmark mr-1"></i>Close
-        </button>
-        <img id="photo-lightbox-img" src="" alt="Full-size build photo" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/20 bg-black">
+<!-- Expanded Hour Post Modal -->
+<div id="post-detail-modal" onclick="closePostModal()" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-6">
+    <div id="post-detail-card" onclick="event.stopPropagation()" class="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4 shrink-0">
+            <div class="min-w-0">
+                <h2 id="post-detail-title" class="text-xl font-black text-gray-800 truncate"></h2>
+                <div id="post-detail-meta" class="text-xs text-gray-500 mt-1 flex flex-wrap items-center gap-2"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="post-detail-hours" class="px-2.5 py-1 rounded bg-orange-100 text-orange-800 text-xs font-mono font-bold"></span>
+                <button type="button" onclick="closePostModal()" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg" aria-label="Close">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+        <div id="post-detail-body" class="selectable p-6 overflow-y-auto flex-1 space-y-5"></div>
+    </div>
+</div>
+
+<!-- Media Lightbox Modal (Images & PDFs) -->
+<div id="photo-lightbox-modal" onclick="handleLightboxBackdropClick(event)" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-6">
+    <div id="photo-lightbox-card" onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center gap-2.5">
+        <div class="w-full flex items-center justify-between gap-3">
+            <button type="button" id="lightbox-back-btn" onclick="closePhotoLightbox()" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i>Back
+            </button>
+            <span id="lightbox-filename" class="text-xs font-mono text-white/80 truncate"></span>
+            <button type="button" onclick="closeAllPostAndMediaModals()" class="ml-auto px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-xmark mr-1"></i>Close
+            </button>
+        </div>
+        <img id="photo-lightbox-img" src="" alt="" class="hidden max-h-[82vh] w-auto rounded-lg shadow-2xl border border-white/20 bg-black">
+        <iframe id="photo-lightbox-pdf" src="" title="PDF preview" class="hidden w-full h-[82vh] rounded-lg shadow-2xl border border-white/20 bg-white"></iframe>
     </div>
 </div>
 
@@ -1367,7 +1589,8 @@ let state = {
     tasks: [],
     logs: [],
     mentorLogs: [],
-    meetings: []
+    meetings: [],
+    logChunks: {}
 };
 
 const STORAGE_KEY_EMAIL_SETTINGS = 'slipstream_11727_email_automation_v1';
@@ -1396,6 +1619,9 @@ let selectedMeetingSubteams = new Set(SUBTEAMS);
 let selectedMeetingMentors = new Set();
 let pendingLogPhotos = [];
 let isCompressingPhotos = 0;
+const MAX_LOG_ATTACHMENTS_BYTES = 10 * 1024 * 1024;
+const CHUNK_CHAR_SIZE = 650000;
+let lightboxOpenedFromPost = false;
 let lastSyncTimestamp = null;
 let seededDefaultProject = false;
 let confirmResolver = null;
@@ -1533,11 +1759,64 @@ window.closeMessageModal = () => {
     modal.classList.remove('flex');
 };
 
-window.openPhotoLightbox = (src) => {
+function getLogAttachments(log) {
+    if (!log) return [];
+    const list = [];
+    if (Array.isArray(log.attachmentsMeta) && log.attachmentsMeta.length) {
+        const chunksForLog = state.logChunks[log.id] || {};
+        log.attachmentsMeta.forEach((meta, idx) => {
+            const partMap = chunksForLog[meta.id] || {};
+            let dataUrl = '';
+            let complete = true;
+            for (let c = 0; c < (meta.chunkCount || 1); c++) {
+                if (typeof partMap[c] !== 'string') { complete = false; break; }
+                dataUrl += partMap[c];
+            }
+            if (complete && dataUrl) {
+                list.push({
+                    id: meta.id || ('att_' + idx),
+                    name: meta.name || ('attachment_' + (idx + 1)),
+                    type: meta.type || (dataUrl.startsWith('data:application/pdf') ? 'pdf' : 'image'),
+                    mimeType: meta.mimeType || 'image/jpeg',
+                    dataUrl
+                });
+            }
+        });
+    }
+    if (!list.length && Array.isArray(log.photos)) {
+        log.photos.filter(Boolean).forEach((src, idx) => {
+            const isPdf = typeof src === 'string' && src.startsWith('data:application/pdf');
+            list.push({
+                id: 'legacy_' + idx,
+                name: isPdf ? `document_${idx + 1}.pdf` : `photo_${idx + 1}.jpg`,
+                type: isPdf ? 'pdf' : 'image',
+                mimeType: isPdf ? 'application/pdf' : 'image/jpeg',
+                dataUrl: src
+            });
+        });
+    }
+    return list;
+}
+
+window.openPhotoLightbox = (src, filename = '', isPdf = false, fromPost = false) => {
     const img = document.getElementById('photo-lightbox-img');
+    const pdf = document.getElementById('photo-lightbox-pdf');
     const modal = document.getElementById('photo-lightbox-modal');
-    if (!img || !modal || !src) return;
-    img.src = src;
+    const backBtn = document.getElementById('lightbox-back-btn');
+    const nameEl = document.getElementById('lightbox-filename');
+    const postModal = document.getElementById('post-detail-modal');
+    if (!modal || !src) return;
+    lightboxOpenedFromPost = !!fromPost && postModal && !postModal.classList.contains('hidden');
+    if (backBtn) backBtn.classList.toggle('hidden', !lightboxOpenedFromPost);
+    if (nameEl) nameEl.textContent = filename || '';
+    if (isPdf) {
+        if (img) { img.classList.add('hidden'); img.src = ''; }
+        if (pdf) { pdf.src = src; pdf.classList.remove('hidden'); }
+    } else {
+        if (pdf) { pdf.classList.add('hidden'); pdf.src = ''; }
+        if (img) { img.src = src; img.alt = filename || 'Photo'; img.classList.remove('hidden'); }
+    }
+    if (lightboxOpenedFromPost && postModal) postModal.classList.add('is-backgrounded');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 };
@@ -1545,14 +1824,118 @@ window.openPhotoLightbox = (src) => {
 window.closePhotoLightbox = () => {
     const modal = document.getElementById('photo-lightbox-modal');
     const img = document.getElementById('photo-lightbox-img');
+    const pdf = document.getElementById('photo-lightbox-pdf');
+    const postModal = document.getElementById('post-detail-modal');
     if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
-    if (img) img.src = '';
+    if (img) { img.src = ''; img.classList.add('hidden'); }
+    if (pdf) { pdf.src = ''; pdf.classList.add('hidden'); }
+    if (postModal) postModal.classList.remove('is-backgrounded');
+    lightboxOpenedFromPost = false;
+};
+
+window.closeAllPostAndMediaModals = () => {
+    closePhotoLightbox();
+    closePostModal();
+};
+
+window.handleLightboxBackdropClick = (event) => {
+    const modal = document.getElementById('photo-lightbox-modal');
+    const postModal = document.getElementById('post-detail-modal');
+    const postCard = document.getElementById('post-detail-card');
+    let hitPostCard = false;
+    if (modal && postModal && !postModal.classList.contains('hidden') && postCard) {
+        const prev = modal.style.display;
+        modal.style.display = 'none';
+        const els = document.elementsFromPoint(event.clientX, event.clientY);
+        modal.style.display = prev;
+        hitPostCard = els.some(el => el === postCard || postCard.contains(el));
+    }
+    if (hitPostCard) {
+        closePhotoLightbox();
+    } else {
+        closeAllPostAndMediaModals();
+    }
+};
+
+window.openPostModal = (logId) => {
+    const log = state.logs.find(l => l.id === logId);
+    if (!log) return;
+    const modal = document.getElementById('post-detail-modal');
+    const titleEl = document.getElementById('post-detail-title');
+    const metaEl = document.getElementById('post-detail-meta');
+    const hoursEl = document.getElementById('post-detail-hours');
+    const bodyEl = document.getElementById('post-detail-body');
+    if (!modal || !bodyEl) return;
+
+    const st = state.students.find(s => s.id === log.studentId);
+    const author = st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (log.studentName || 'Member');
+    const subteam = st ? formatPersonSubteams(st) : normalizeSubteam(log.subteam);
+    const proj = state.projects.find(p => p.id === log.projectId)?.name || 'Project';
+    const linkedTask = log.taskId ? state.tasks.find(t => t.id === log.taskId) : null;
+    const atts = getLogAttachments(log);
+
+    titleEl.textContent = log.title || proj;
+    metaEl.innerHTML = `
+        <span class="font-semibold text-gray-700">${escapeHtml(author)}</span>
+        <span>&bull;</span>
+        <span>${escapeHtml(subteam)}</span>
+        <span>&bull;</span>
+        <span>${escapeHtml(proj)}</span>
+        <span>&bull;</span>
+        <span class="font-mono">${escapeHtml(log.date || '')}</span>
+    `;
+    hoursEl.textContent = `${(parseFloat(log.hours) || 0).toFixed(2)} hrs`;
+
+    bodyEl.innerHTML = `
+        ${linkedTask ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-xs font-semibold text-primary"><i class="fa-solid fa-link"></i>${escapeHtml(linkedTask.title)}</div>` : ''}
+        <div class="text-sm text-gray-800 whitespace-pre-line leading-relaxed">${escapeHtml(log.description || '')}</div>
+        ${log.blockers ? `<div class="text-xs text-red-700 bg-red-50 border border-red-200 px-3.5 py-2.5 rounded-xl"><strong>Blocker:</strong> ${escapeHtml(log.blockers)}</div>` : ''}
+        ${atts.length ? `
+            <div class="space-y-2 pt-2 border-t border-gray-200">
+                <p class="text-xs font-bold uppercase text-gray-500">Attachments (${atts.length})</p>
+                <div class="att-strip">
+                    ${atts.map((att, idx) => att.type === 'pdf'
+                        ? `<div onclick="openPostAttachment('${escapeJsAttr(log.id)}', ${idx})" title="${escapeHtml(att.name)}" class="att-thumb flex flex-col items-center justify-center gap-1 p-2 text-center">
+                               <i class="fa-solid fa-file-pdf text-2xl text-red-500"></i>
+                               <span class="text-[10px] font-mono text-gray-600 truncate w-full px-1">${escapeHtml(att.name)}</span>
+                               <span class="att-name-tip">${escapeHtml(att.name)}</span>
+                           </div>`
+                        : `<div onclick="openPostAttachment('${escapeJsAttr(log.id)}', ${idx})" title="${escapeHtml(att.name)}" class="att-thumb">
+                               <img src="${escapeHtml(att.dataUrl)}" alt="${escapeHtml(att.name)}">
+                               <span class="att-name-tip">${escapeHtml(att.name)}</span>
+                           </div>`
+                    ).join('')}
+                </div>
+            </div>
+        ` : ''}
+    `;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+};
+
+window.openPostAttachment = (logId, idx) => {
+    const log = state.logs.find(l => l.id === logId);
+    const atts = getLogAttachments(log);
+    const att = atts[idx];
+    if (!att) return;
+    openPhotoLightbox(att.dataUrl, att.name, att.type === 'pdf', true);
+};
+
+window.closePostModal = () => {
+    const modal = document.getElementById('post-detail-modal');
+    if (modal) {
+        modal.classList.remove('is-backgrounded');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
 };
 
 // ============================================================
+// FIREBASE FIRESTORE SYNC ENGINE// ============================================================
 // FIREBASE FIRESTORE SYNC ENGINE
 // ============================================================
 function setSyncUiStatus(status, label) {
@@ -1620,6 +2003,9 @@ async function pushToCloud(action, payload, options = {}) {
             case 'updateLog':
                 await setDoc(doc(db, 'logs', payload.id), payload, { merge: true });
                 break;
+            case 'createLogChunk':
+                await setDoc(doc(db, 'logs', payload.id), payload);
+                break;
             case 'deleteLog':
                 await deleteDoc(doc(db, 'logs', payload.id));
                 break;
@@ -1657,7 +2043,9 @@ window.forceSaveAndSync = async (manual = false) => {
     const results = await Promise.allSettled(
         collections.map(async (colName) => {
             const snap = await getDocs(collection(db, colName));
-            state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const raw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (colName === 'logs') applyLogsDocs(raw);
+            else state[colName] = raw;
         })
     );
     const anySuccess = results.some(r => r.status === 'fulfilled');
@@ -1699,6 +2087,22 @@ function renderLive() {
     }
 }
 
+function applyLogsDocs(items) {
+    const realLogs = [];
+    const chunkMap = {};
+    items.forEach(item => {
+        if (item.isAttachmentChunk && item.logId && item.attId !== undefined) {
+            if (!chunkMap[item.logId]) chunkMap[item.logId] = {};
+            if (!chunkMap[item.logId][item.attId]) chunkMap[item.logId][item.attId] = {};
+            chunkMap[item.logId][item.attId][item.chunkIdx] = item.data;
+        } else {
+            realLogs.push(item);
+        }
+    });
+    state.logChunks = chunkMap;
+    state.logs = realLogs;
+}
+
 function startFirestoreListeners() {
     setSyncUiStatus('syncing', 'Connecting...');
     const collections = ['students', 'projects', 'tasks', 'logs', 'mentorLogs', 'meetings'];
@@ -1718,13 +2122,21 @@ function startFirestoreListeners() {
                     } catch (err) {
                         console.warn('Could not seed default project:', err.message);
                     }
+                } else if (colName === 'logs') {
+                    applyLogsDocs(items);
                 } else {
                     state[colName] = items;
                 }
 
                 if (colName === 'students' && currentUser) {
                     const updated = state.students.find(s => s.id === currentUser.id);
-                    if (updated) currentUser = updated;
+                    if (updated) {
+                        currentUser = updated;
+                        if (updated.archived) {
+                            logout();
+                            showAuthError('Account archived.');
+                        }
+                    }
                 }
 
                 if (colName === 'tasks' && firstSnapshotSeen.tasks) {
@@ -1866,6 +2278,21 @@ function enterWorkspace(user) {
     switchTab('dashboard');
 }
 
+function syncThemeIcons() {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const sun = document.getElementById('theme-icon-sun');
+    const moon = document.getElementById('theme-icon-moon');
+    if (sun) sun.classList.toggle('hidden', !isDark);
+    if (moon) moon.classList.toggle('hidden', isDark);
+}
+window.toggleTheme = () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('slipstream_theme', next); } catch (e) {}
+    syncThemeIcons();
+};
+
 window.logout = () => {
     currentUser = null;
     isAdmin = false;
@@ -1993,19 +2420,22 @@ function renderDashboard() {
     recentLogsEl.innerHTML = sortedLogs.length ? sortedLogs.slice(0, 6).map(l => {
         const st = state.students.find(s => s.id === l.studentId);
         const name = st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (l.studentName || 'Member');
-        const photos = Array.isArray(l.photos) ? l.photos.filter(Boolean) : [];
+        const atts = getLogAttachments(l);
         return `
-            <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+            <div onclick="openPostModal('${escapeJsAttr(l.id)}')" class="p-3 rounded-xl bg-gray-50 hover:bg-blue-50/60 border border-gray-200 space-y-2 cursor-pointer transition">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="font-bold text-xs text-gray-800">${escapeHtml(name)} <span class="font-normal text-gray-500">&bull; ${escapeHtml(l.date || '')}</span></p>
+                        <p class="font-bold text-xs text-gray-800 truncate">${escapeHtml(l.title ? l.title + ' — ' + name : name)} <span class="font-normal text-gray-500">&bull; ${escapeHtml(l.date || '')}</span></p>
                         <p class="text-xs text-gray-600 line-clamp-2 mt-0.5">${escapeHtml(l.description || '')}</p>
                     </div>
                     <span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold shrink-0">${(parseFloat(l.hours) || 0).toFixed(1)}h</span>
                 </div>
-                ${photos.length ? `
-                    <div class="flex flex-wrap gap-1.5 pt-1">
-                        ${photos.map(src => `<img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Build photo" class="w-12 h-12 rounded-lg object-cover border border-gray-200 cursor-pointer hover:opacity-85 transition">`).join('')}
+                ${atts.length ? `
+                    <div class="flex flex-wrap gap-1.5 pt-1" onclick="event.stopPropagation()">
+                        ${atts.slice(0, 4).map((a, idx) => a.type === 'pdf'
+                            ? `<button type="button" onclick="openPhotoLightbox('${escapeJsAttr(a.dataUrl)}','${escapeJsAttr(a.name)}',true,false)" title="${escapeHtml(a.name)}" class="w-12 h-12 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-red-500"><i class="fa-solid fa-file-pdf"></i></button>`
+                            : `<img src="${escapeHtml(a.dataUrl)}" onclick="openPhotoLightbox('${escapeJsAttr(a.dataUrl)}','${escapeJsAttr(a.name)}',false,false)" title="${escapeHtml(a.name)}" alt="${escapeHtml(a.name)}" class="w-12 h-12 rounded-lg object-cover border border-gray-200 cursor-pointer hover:opacity-85 transition">`
+                        ).join('')}
                     </div>
                 ` : ''}
             </div>
@@ -2076,77 +2506,111 @@ function renderKanban() {
     });
 }
 
-function compressImageFile(file, maxDim = 720, quality = 0.65, maxBytes = 220 * 1024) {
+let heicLoaderPromise = null;
+function loadHeic2Any() {
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    if (!heicLoaderPromise) {
+        heicLoaderPromise = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+            s.onload = () => window.heic2any ? resolve(window.heic2any) : reject(new Error('heic2any unavailable'));
+            s.onerror = () => reject(new Error('Failed to load HEIC decoder'));
+            document.head.appendChild(s);
+        });
+    }
+    return heicLoaderPromise;
+}
+
+function readBlobAsDataUrl(blob) {
     return new Promise((resolve, reject) => {
-        const loadImageFromSrc = (src, cleanup) => {
-            const img = new Image();
-            img.onload = () => {
-                try {
-                    let { width, height } = img;
-                    if (!width || !height) throw new Error('Image has zero dimensions');
-                    if (width > maxDim || height > maxDim) {
-                        if (width > height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
-                        } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
-                        }
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    let curW = Math.max(1, width);
-                    let curH = Math.max(1, height);
-                    let curQ = quality;
-                    let dataUrl = '';
-
-                    // Adaptively shrink quality/resolution so 3 photos always fit inside Firestore's 1 MB document limit
-                    for (let attempt = 0; attempt < 6; attempt++) {
-                        canvas.width = curW;
-                        canvas.height = curH;
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(0, 0, curW, curH);
-                        ctx.drawImage(img, 0, 0, curW, curH);
-                        dataUrl = canvas.toDataURL('image/jpeg', curQ);
-                        if (dataUrl.length <= maxBytes) break;
-                        curQ = Math.max(0.32, curQ - 0.12);
-                        curW = Math.max(240, Math.round(curW * 0.8));
-                        curH = Math.max(240, Math.round(curH * 0.8));
-                    }
-
-                    if (cleanup) cleanup();
-                    resolve(dataUrl);
-                } catch (err) {
-                    if (cleanup) cleanup();
-                    reject(err);
-                }
-            };
-            img.onerror = () => {
-                if (cleanup) cleanup();
-                reject(new Error('Browser could not decode image format'));
-            };
-            img.src = src;
-        };
-
-        // Try blob URL first; fall back to FileReader DataURL (fixes macOS/iOS Photos picker & sandboxed iframes)
-        try {
-            const objectUrl = URL.createObjectURL(file);
-            loadImageFromSrc(objectUrl, () => URL.revokeObjectURL(objectUrl));
-        } catch (err) {
-            const reader = new FileReader();
-            reader.onload = () => loadImageFromSrc(reader.result, null);
-            reader.onerror = () => reject(new Error('Could not read selected file'));
-            reader.readAsDataURL(file);
-        }
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Failed to read file'));
+        r.readAsDataURL(blob);
     });
+}
+
+function imageBlobToJpegDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const w = img.naturalWidth || img.width;
+                const h = img.naturalHeight || img.height;
+                if (!w || !h) throw new Error('Zero dimensions');
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                const out = canvas.toDataURL('image/jpeg', 0.92);
+                URL.revokeObjectURL(url);
+                resolve(out);
+            } catch (err) {
+                URL.revokeObjectURL(url);
+                reject(err);
+            }
+        };
+        img.onerror = async () => {
+            URL.revokeObjectURL(url);
+            try {
+                const rawUrl = await readBlobAsDataUrl(blob);
+                const img2 = new Image();
+                img2.onload = () => {
+                    const w = img2.naturalWidth || img2.width;
+                    const h = img2.naturalHeight || img2.height;
+                    if (!w || !h) { reject(new Error('Zero dimensions')); return; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img2, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.92));
+                };
+                img2.onerror = () => reject(new Error('Unsupported image'));
+                img2.src = rawUrl;
+            } catch (e) {
+                reject(e);
+            }
+        };
+        img.src = url;
+    });
+}
+
+async function translateAttachmentFile(file) {
+    const name = file.name || 'file';
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(name);
+    if (isPdf) {
+        const dataUrl = await readBlobAsDataUrl(file);
+        return { id: generateId('att'), name, type: 'pdf', mimeType: 'application/pdf', size: file.size, dataUrl };
+    }
+    const isHeic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(name);
+    let sourceBlob = file;
+    if (isHeic) {
+        const converter = await loadHeic2Any();
+        const converted = await converter({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+        sourceBlob = Array.isArray(converted) ? converted[0] : converted;
+    }
+    const dataUrl = await imageBlobToJpegDataUrl(sourceBlob);
+    const approxBytes = Math.round((dataUrl.length * 3) / 4);
+    return { id: generateId('att'), name, type: 'image', mimeType: 'image/jpeg', size: Math.min(file.size || approxBytes, approxBytes), dataUrl };
+}
+
+function getPendingAttachmentBytes() {
+    return pendingLogPhotos.reduce((sum, a) => sum + (a.size || Math.round((a.dataUrl.length * 3) / 4)), 0);
 }
 
 function updateLogPhotoUiState() {
     const statusEl = document.getElementById('log-photo-status');
     const submitBtn = document.querySelector('#log-form button[type="submit"]');
+    const totalMb = (getPendingAttachmentBytes() / (1024 * 1024)).toFixed(1);
     if (isCompressingPhotos > 0) {
-        if (statusEl) statusEl.textContent = 'Compressing photo(s)...';
+        if (statusEl) statusEl.textContent = 'Processing...';
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
@@ -2154,8 +2618,8 @@ function updateLogPhotoUiState() {
     } else {
         if (statusEl) {
             statusEl.textContent = pendingLogPhotos.length
-                ? `${pendingLogPhotos.length}/3 photo(s) ready`
-                : 'Max 3';
+                ? `${totalMb} / 10 MB · ${pendingLogPhotos.length} file${pendingLogPhotos.length === 1 ? '' : 's'}`
+                : 'Max 10 MB';
         }
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -2165,52 +2629,25 @@ function updateLogPhotoUiState() {
 }
 
 async function processSelectedPhotoFiles(fileList) {
-    const remainingSlots = 3 - pendingLogPhotos.length;
-    if (remainingSlots <= 0) {
-        showMessage('Photo Limit Reached', 'You can attach up to 3 photos per hours log.');
-        return;
-    }
-
-    const files = Array.from(fileList || []).slice(0, remainingSlots);
+    const files = Array.from(fileList || []);
     if (!files.length) return;
 
     isCompressingPhotos += files.length;
     updateLogPhotoUiState();
 
     let failedNames = [];
+    let overLimitNames = [];
     for (const file of files) {
         try {
-            let compressed;
-            try {
-                compressed = await compressImageFile(file);
-            } catch (firstErr) {
-                // Retry via FileReader DataURL in case createObjectURL failed on Apple Photos / cloud file
-                compressed = await new Promise((res, rej) => {
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        const img = new Image();
-                        img.onload = () => {
-                            const canvas = document.createElement('canvas');
-                            const scale = Math.min(1, 720 / Math.max(img.width, img.height));
-                            canvas.width = Math.max(1, Math.round(img.width * scale));
-                            canvas.height = Math.max(1, Math.round(img.height * scale));
-                            const ctx = canvas.getContext('2d');
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, 0, canvas.width, canvas.height);
-                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                            res(canvas.toDataURL('image/jpeg', 0.6));
-                        };
-                        img.onerror = () => rej(firstErr);
-                        img.src = reader.result;
-                    };
-                    reader.onerror = () => rej(firstErr);
-                    reader.readAsDataURL(file);
-                });
+            const att = await translateAttachmentFile(file);
+            if (getPendingAttachmentBytes() + att.size > MAX_LOG_ATTACHMENTS_BYTES) {
+                overLimitNames.push(att.name);
+            } else {
+                pendingLogPhotos.push(att);
             }
-            pendingLogPhotos.push(compressed);
         } catch (err) {
-            failedNames.push(file.name || 'image');
-            console.warn('Photo compression failed:', file.name, err);
+            failedNames.push(file.name || 'file');
+            console.warn('Attachment processing failed:', file.name, err);
         } finally {
             isCompressingPhotos = Math.max(0, isCompressingPhotos - 1);
             renderLogPhotoPreviews();
@@ -2218,20 +2655,16 @@ async function processSelectedPhotoFiles(fileList) {
         }
     }
 
+    if (overLimitNames.length > 0) {
+        showMessage('10 MB limit reached', `Skipped ${overLimitNames.join(', ')} (post attachment limit is 10 MB).`);
+    }
     if (failedNames.length > 0) {
-        const isHeic = failedNames.some(n => /\.heic$/i.test(n) || /\.heif$/i.test(n));
-        showMessage(
-            'Photo Could Not Be Loaded',
-            isHeic
-                ? `Apple HEIC photos (${failedNames.join(', ')}) cannot be decoded directly in Chrome/Firefox. In Apple Photos, drag the photo to your Desktop first (which converts it to JPG) or take a screenshot.`
-                : `Could not process: ${failedNames.join(', ')}. Try JPG, PNG, WebP, or paste a screenshot with Ctrl/Cmd+V.`
-        );
+        showMessage('Could not load file', `Failed to process: ${failedNames.join(', ')}.`);
     }
 }
 
 window.handleLogPhotoSelect = async (event) => {
-    const files = event.target.files;
-    await processSelectedPhotoFiles(files);
+    await processSelectedPhotoFiles(event.target.files);
     event.target.value = '';
 };
 
@@ -2243,17 +2676,16 @@ window.handleLogPhotoDrop = async (event) => {
     }
 };
 
-// Allow pasting screenshots or copied images directly while on the Log Hours tab
 document.addEventListener('paste', async (event) => {
     if (activeTab !== 'log') return;
     const items = Array.from(event.clipboardData?.items || []);
-    const imageFiles = items
-        .filter(item => item.type && item.type.startsWith('image/'))
+    const files = items
+        .filter(item => item.type && (item.type.startsWith('image/') || item.type === 'application/pdf'))
         .map(item => item.getAsFile())
         .filter(Boolean);
-    if (imageFiles.length) {
+    if (files.length) {
         event.preventDefault();
-        await processSelectedPhotoFiles(imageFiles);
+        await processSelectedPhotoFiles(files);
     }
 });
 
@@ -2266,10 +2698,16 @@ function renderLogPhotoPreviews() {
         return;
     }
     wrap.classList.remove('hidden');
-    wrap.innerHTML = pendingLogPhotos.map((src, idx) => `
-        <div class="relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100">
-            <img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Attached build photo" class="w-full h-full object-cover cursor-pointer">
-            <button type="button" onclick="removePendingPhoto(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center hover:bg-red-600">
+    wrap.innerHTML = pendingLogPhotos.map((att, idx) => `
+        <div class="att-thumb" title="${escapeHtml(att.name)}">
+            ${att.type === 'pdf'
+                ? `<div onclick="openPhotoLightbox('${escapeJsAttr(att.dataUrl)}','${escapeJsAttr(att.name)}',true,false)" class="w-full h-full flex flex-col items-center justify-center p-2 text-center">
+                       <i class="fa-solid fa-file-pdf text-2xl text-red-500"></i>
+                       <span class="text-[10px] font-mono text-gray-600 truncate w-full mt-1">${escapeHtml(att.name)}</span>
+                   </div>`
+                : `<img src="${escapeHtml(att.dataUrl)}" onclick="openPhotoLightbox('${escapeJsAttr(att.dataUrl)}','${escapeJsAttr(att.name)}',false,false)" alt="${escapeHtml(att.name)}">`}
+            <span class="att-name-tip">${escapeHtml(att.name)}</span>
+            <button type="button" onclick="event.stopPropagation(); removePendingPhoto(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-red-600 z-10">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -2282,7 +2720,14 @@ window.removePendingPhoto = (idx) => {
     updateLogPhotoUiState();
 };
 
-window.allowDrop = (ev) => {
+window.stepLogHours = (delta) => {
+    const input = document.getElementById('log-hours');
+    if (!input) return;
+    const cur = parseFloat(input.value);
+    const base = Number.isFinite(cur) ? cur : 0;
+    const next = Math.max(0.5, Math.min(24, Math.round((base + delta) * 2) / 2));
+    input.value = Number.isInteger(next) ? String(next) : next.toFixed(1);
+};window.allowDrop = (ev) => {
     ev.preventDefault();
     ev.currentTarget.classList.add('drag-over');
 };
@@ -2300,6 +2745,7 @@ window.drop = (ev, newStatus) => {
     if (!task || task.status === newStatus) return;
     task.status = newStatus;
     task.updatedAt = new Date().toISOString();
+    window.__dragging = false;
     pushToCloud('updateTask', task);
     renderAll();
 };
@@ -2461,12 +2907,13 @@ window.populateLogTasks = () => {
 };
 
 // ============================================================
-// RECAPS VIEW
+// THE HOUR POSTS VIEW
 // ============================================================
 function getFilteredRecapLogs() {
-    const tf = document.getElementById('recap-timeframe')?.value || 'week';
+    const tf = document.getElementById('recap-timeframe')?.value || 'all';
     const sub = document.getElementById('recap-subteam')?.value || 'all';
     const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const todayStr = getTodayStr();
 
     return state.logs.filter(l => {
@@ -2475,57 +2922,76 @@ function getFilteredRecapLogs() {
         if (!matchesSub) return false;
         if (tf === 'all') return true;
         if (tf === 'today') return l.date === todayStr;
-        const d = new Date(`${l.date}T12:00:00`);
+        const d = new Date(`${l.date}T00:00:00`);
         if (Number.isNaN(d.getTime())) return false;
-        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
-        if (tf === 'week') return diffDays <= 7;
+        const diffDays = (todayStart - d.getTime()) / (1000 * 60 * 60 * 24);
+        if (tf === 'week') return diffDays >= 0 && diffDays <= 7;
         if (tf === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
         return true;
-    }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
 }
 
 window.generateRecap = () => {
     const container = document.getElementById('recap-content');
     if (!container) return;
     const logs = getFilteredRecapLogs();
+    const teamHrs = logs.reduce((s, l) => s + (parseFloat(l.hours) || 0), 0);
+    const myHrs = currentUser
+        ? logs.filter(l => l.studentId === currentUser.id).reduce((s, l) => s + (parseFloat(l.hours) || 0), 0)
+        : 0;
+
+    const totalsHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-gray-200 border-l-4 border-l-accent_orange p-5">
+                <p class="text-xs font-bold uppercase text-gray-500">Your Hours</p>
+                <p class="text-3xl font-black font-mono text-gray-800 mt-1">${myHrs.toFixed(1)}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-200 border-l-4 border-l-accent_cyan p-5">
+                <p class="text-xs font-bold uppercase text-gray-500">Team Hours</p>
+                <p class="text-3xl font-black font-mono text-gray-800 mt-1">${teamHrs.toFixed(1)}</p>
+            </div>
+        </div>
+    `;
+
     if (!logs.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-400">No logs</div>`;
+        container.innerHTML = totalsHtml + `<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-400">No logs</div>`;
         return;
     }
 
-    const totalHrs = logs.reduce((s, l) => s + (parseFloat(l.hours) || 0), 0);
-    const blockers = logs.filter(l => (l.blockers || '').trim());
-
-    container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-gray-200 p-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <p class="text-xs font-bold uppercase text-gray-500">Recap Summary</p>
-                <p class="text-lg font-black text-gray-800">${logs.length} Log(s) &bull; ${totalHrs.toFixed(2)} Total Hours</p>
-            </div>
-            ${blockers.length ? `<span class="px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold">${blockers.length} Blocker(s) Flagged</span>` : `<span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">No Blockers</span>`}
-        </div>
+    container.innerHTML = totalsHtml + `
         <div class="space-y-3">
             ${logs.map(l => {
                 const st = state.students.find(s => s.id === l.studentId);
                 const name = st ? `${st.name}${st.archived ? ' (Archived)' : ''}` : (l.studentName || 'Member');
                 const proj = state.projects.find(p => p.id === l.projectId)?.name || 'Project';
+                const atts = getLogAttachments(l);
+                const postTitle = l.title || proj;
                 return `
-                    <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <span class="font-bold text-sm text-gray-800">${escapeHtml(name)}</span>
-                                <span class="text-xs text-gray-500 ml-1">&bull; ${escapeHtml(st ? formatPersonSubteams(st) : normalizeSubteam(l.subteam))} &bull; ${escapeHtml(proj)}</span>
+                    <div onclick="openPostModal('${escapeJsAttr(l.id)}')" class="hour-post-card bg-white rounded-2xl border border-gray-200 p-5 space-y-2.5">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-base text-gray-800 truncate">${escapeHtml(postTitle)}</h3>
+                                <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(name)} &bull; ${escapeHtml(st ? formatPersonSubteams(st) : normalizeSubteam(l.subteam))} &bull; ${escapeHtml(proj)}</p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs text-gray-500">${escapeHtml(l.date || '')}</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold">${(parseFloat(l.hours) || 0).toFixed(2)} hrs</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs font-mono text-gray-500">${escapeHtml(l.date || '')}</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold font-mono">${(parseFloat(l.hours) || 0).toFixed(1)}h</span>
                             </div>
                         </div>
-                        <p class="text-sm text-gray-700 whitespace-pre-line">${escapeHtml(l.description || '')}</p>
-                        ${l.blockers ? `<p class="text-xs text-red-700 bg-red-50 border border-red-100 px-3 py-2 rounded-xl"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
-                        ${Array.isArray(l.photos) && l.photos.length ? `
-                            <div class="grid grid-cols-3 gap-2 pt-1">
-                                ${l.photos.map(src => `<img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Build photo" class="rounded-xl border border-gray-200 h-28 w-full object-cover cursor-pointer hover:opacity-90 transition">`).join('')}
+                        <p class="text-sm text-gray-700 line-clamp-2 whitespace-pre-line">${escapeHtml(l.description || '')}</p>
+                        ${l.blockers ? `<p class="text-xs text-red-700 bg-red-50 border border-red-100 px-3 py-1.5 rounded-lg truncate"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
+                        ${atts.length ? `
+                            <div class="att-strip pt-1" onclick="event.stopPropagation()">
+                                ${atts.map((att) => att.type === 'pdf'
+                                    ? `<div onclick="openPostModal('${escapeJsAttr(l.id)}')" title="${escapeHtml(att.name)}" class="att-thumb" style="width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px">
+                                           <i class="fa-solid fa-file-pdf text-xl text-red-500"></i>
+                                           <span class="att-name-tip">${escapeHtml(att.name)}</span>
+                                       </div>`
+                                    : `<div onclick="openPostModal('${escapeJsAttr(l.id)}')" title="${escapeHtml(att.name)}" class="att-thumb" style="width:76px;height:76px">
+                                           <img src="${escapeHtml(att.dataUrl)}" alt="${escapeHtml(att.name)}">
+                                           <span class="att-name-tip">${escapeHtml(att.name)}</span>
+                                       </div>`
+                                ).join('')}
                             </div>
                         ` : ''}
                     </div>
@@ -2535,27 +3001,8 @@ window.generateRecap = () => {
     `;
 };
 
-window.copyRecapSummary = async () => {
-    const logs = getFilteredRecapLogs();
-    if (!logs.length) {
-        showMessage('Nothing to Copy', 'There are no logs in the current filter.');
-        return;
-    }
-    const text = logs.map(l => {
-        const st = state.students.find(s => s.id === l.studentId);
-        const name = st ? st.name : (l.studentName || 'Member');
-        return `[${l.date}] ${name} (${(parseFloat(l.hours) || 0).toFixed(2)}h): ${l.description}${l.blockers ? ` | Blocker: ${l.blockers}` : ''}`;
-    }).join('\n');
-    try {
-        await navigator.clipboard.writeText(text);
-        showMessage('Copied', 'Recap summary copied to your clipboard.');
-    } catch (e) {
-        showMessage('Copy Failed', 'Could not access clipboard automatically.');
-    }
-};
-
 // ============================================================
-// LEADERBOARD VIEW & PUBLIC MEETINGS LEADERBOARD
+// LEADERBOARD VIEW & PUBLIC MEETINGS LEADERBOARD// LEADERBOARD VIEW & PUBLIC MEETINGS LEADERBOARD
 // ============================================================
 function renderLeaderboardSection() {
     const subSel = document.getElementById('leaderboard-subteam-select');
@@ -2664,11 +3111,14 @@ window.renderStudentOverview = () => {
                 </div>
                 <p class="text-sm text-gray-800">${escapeHtml(l.description || '')}</p>
                 ${l.blockers ? `<p class="text-xs text-red-600"><strong>Blocker:</strong> ${escapeHtml(l.blockers)}</p>` : ''}
-                ${Array.isArray(l.photos) && l.photos.length ? `
-                    <div class="grid grid-cols-3 gap-2 pt-1">
-                        ${l.photos.map(src => `<img src="${src}" onclick="openPhotoLightbox(this.src)" alt="Build photo" class="rounded-xl border border-gray-200 h-24 w-full object-cover cursor-pointer hover:opacity-90 transition">`).join('')}
+                ${(() => { const atts = getLogAttachments(l); return atts.length ? `
+                    <div class="att-strip pt-1">
+                        ${atts.map(a => a.type === 'pdf'
+                            ? `<div onclick="openPhotoLightbox('${escapeJsAttr(a.dataUrl)}','${escapeJsAttr(a.name)}',true,false)" title="${escapeHtml(a.name)}" class="att-thumb" style="width:84px;height:84px;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-file-pdf text-2xl text-red-500"></i><span class="att-name-tip">${escapeHtml(a.name)}</span></div>`
+                            : `<div onclick="openPhotoLightbox('${escapeJsAttr(a.dataUrl)}','${escapeJsAttr(a.name)}',false,false)" title="${escapeHtml(a.name)}" class="att-thumb" style="width:84px;height:84px"><img src="${escapeHtml(a.dataUrl)}" alt="${escapeHtml(a.name)}"><span class="att-name-tip">${escapeHtml(a.name)}</span></div>`
+                        ).join('')}
                     </div>
-                ` : ''}
+                ` : ''; })()}
             </div>
         `).join('') : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400">No logs</div>`;
     }
@@ -2939,6 +3389,7 @@ const SHEET_SCHEMAS = {
         deleteAction: 'deleteLog',
         cols: [
             { key: 'date', label: 'Date', type: 'date' },
+            { key: 'title', label: 'Title' },
             { key: 'studentName', label: 'Member' },
             { key: 'subteam', label: 'Subteam', type: 'select', options: SUBTEAMS },
             { key: 'hours', label: 'Hours', type: 'number' },
@@ -3001,6 +3452,7 @@ function renderSheetEditor() {
     `;
 
     const tbody = document.getElementById('sheet-editor-body');
+    if (tbody && document.activeElement && tbody.contains(document.activeElement)) return;
     if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="${schema.cols.length + 1}" class="px-4 py-8 text-center text-gray-400">No rows</td></tr>`;
         return;
@@ -3049,6 +3501,10 @@ window.updateSheetCell = async (tabName, id, key, rawVal) => {
     if (tabName === 'Profiles' && key === 'subteam') {
         row.subteams = [val];
     }
+    if (tabName === 'Logs' && key === 'studentName') {
+        const match = state.students.find(s => (s.name || '').toLowerCase() === String(val).trim().toLowerCase());
+        row.studentId = match ? match.id : '';
+    }
     row.updatedAt = new Date().toISOString();
     await pushToCloud(schema.updateAction, row, { requireAdmin: true });
     renderAll();
@@ -3094,6 +3550,15 @@ window.deleteSheetEditorRow = async (tabName, id) => {
     if (!ok) return;
     state[schema.stateKey] = (state[schema.stateKey] || []).filter(r => r.id !== id);
     await pushToCloud(schema.deleteAction, { id }, { requireAdmin: true });
+    if (tabName === 'Logs' && state.logChunks[id]) {
+        Object.keys(state.logChunks[id]).forEach(attId => {
+            Object.keys(state.logChunks[id][attId]).forEach(cIdx => {
+                const chunkDocId = `${id}__${attId}_${cIdx}`;
+                pushToCloud('deleteLog', { id: chunkDocId }, { showErrors: false });
+            });
+        });
+        delete state.logChunks[id];
+    }
     renderAll();
 };
 
@@ -3436,6 +3901,14 @@ window.saveTaskEmailSettings = async () => {
 };
 
 function renderAdminTaskReminders() {
+    const autoBadge = document.getElementById('auto-reminder-status-badge');
+    if (autoBadge) {
+        const active = emailSettings.autoSendStale || emailSettings.autoSendDeadline;
+        autoBadge.textContent = active ? 'Auto-Check Active' : 'Auto-Check Paused';
+        autoBadge.className = active
+            ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold'
+            : 'px-2.5 py-1 rounded-full bg-gray-200 text-gray-700 text-[11px] font-bold';
+    }
     const relayInput = document.getElementById('admin-email-relay-url');
     if (relayInput && document.activeElement !== relayInput) relayInput.value = emailSettings.emailRelayUrl || '';
 
@@ -3675,6 +4148,7 @@ function initSubteamSelects() {
 }
 
 function initApp() {
+    syncThemeIcons();
     initSubteamSelects();
     populateQuickSelectRoster();
     startFirestoreListeners();
@@ -3813,11 +4287,39 @@ function initApp() {
         renderAll();
     });
 
+    const hoursInput = document.getElementById('log-hours');
+    if (hoursInput) {
+        hoursInput.addEventListener('input', () => {
+            let v = hoursInput.value.replace(/[^0-9.]/g, '');
+            const parts = v.split('.');
+            if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+            hoursInput.value = v;
+        });
+        hoursInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') { e.preventDefault(); stepLogHours(0.5); }
+            if (e.key === 'ArrowDown') { e.preventDefault(); stepLogHours(-0.5); }
+        });
+    }
+
+    const workDoneEl = document.getElementById('log-task');
+    if (workDoneEl) {
+        workDoneEl.addEventListener('input', () => {
+            if (workDoneEl.selectionEnd >= workDoneEl.value.length - 2) {
+                workDoneEl.scrollTop = workDoneEl.scrollHeight;
+            }
+        });
+    }
+
     document.getElementById('log-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!currentUser || currentUser.role === 'mentor') return;
         if (isCompressingPhotos > 0) {
-            showMessage('Photos Still Processing', 'Please wait a moment for your photo(s) to finish compressing before submitting.');
+            showMessage('Processing', 'Wait for files to finish processing.');
+            return;
+        }
+        const hoursVal = parseFloat(document.getElementById('log-hours').value);
+        if (!Number.isFinite(hoursVal) || hoursVal <= 0 || hoursVal > 24) {
+            showMessage('Invalid hours', 'Enter hours between 0.5 and 24.');
             return;
         }
 
@@ -3827,22 +4329,62 @@ function initApp() {
             submitBtn.textContent = 'Saving...';
         }
 
+        const logId = generateId('log');
+        const attachmentsMeta = [];
+        const chunkPayloads = [];
+        pendingLogPhotos.forEach((att) => {
+            const chunks = [];
+            for (let offset = 0; offset < att.dataUrl.length; offset += CHUNK_CHAR_SIZE) {
+                chunks.push(att.dataUrl.slice(offset, offset + CHUNK_CHAR_SIZE));
+            }
+            attachmentsMeta.push({
+                id: att.id,
+                name: att.name,
+                type: att.type,
+                mimeType: att.mimeType,
+                size: att.size,
+                chunkCount: chunks.length
+            });
+            chunks.forEach((data, chunkIdx) => {
+                chunkPayloads.push({
+                    id: `${logId}__${att.id}_${chunkIdx}`,
+                    isAttachmentChunk: true,
+                    logId,
+                    attId: att.id,
+                    chunkIdx,
+                    data
+                });
+            });
+        });
+
         const newLog = {
-            id: generateId('log'),
+            id: logId,
+            title: document.getElementById('log-title').value.trim(),
             studentId: currentUser.id,
             studentName: currentUser.name,
             subteam: getPersonSubteams(currentUser)[0] || SUBTEAMS[0],
             projectId: document.getElementById('log-project').value,
             taskId: document.getElementById('log-task-link').value,
             date: document.getElementById('log-date').value || getTodayStr(),
-            hours: parseFloat(document.getElementById('log-hours').value) || 0,
+            hours: hoursVal,
             description: document.getElementById('log-task').value.trim(),
             blockers: document.getElementById('log-blockers').value.trim(),
-            photos: [...pendingLogPhotos],
+            photos: [],
+            attachmentsMeta,
             createdAt: new Date().toISOString()
         };
 
         const saved = await pushToCloud('createLog', newLog);
+        if (saved && chunkPayloads.length) {
+            for (const cp of chunkPayloads) {
+                await pushToCloud('createLogChunk', cp, { showErrors: false });
+            }
+            if (!state.logChunks[logId]) state.logChunks[logId] = {};
+            chunkPayloads.forEach(cp => {
+                if (!state.logChunks[logId][cp.attId]) state.logChunks[logId][cp.attId] = {};
+                state.logChunks[logId][cp.attId][cp.chunkIdx] = cp.data;
+            });
+        }
 
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -3854,17 +4396,18 @@ function initApp() {
         if (!state.logs.some(l => l.id === newLog.id)) {
             state.logs.push(newLog);
         }
-        const photoCount = newLog.photos.length;
+        const attCount = attachmentsMeta.length;
         pendingLogPhotos = [];
         renderLogPhotoPreviews();
         updateLogPhotoUiState();
         document.getElementById('log-form').reset();
+        document.getElementById('log-hours').value = '1';
         document.getElementById('log-date').value = getTodayStr();
+        populateLogTasks();
         renderAll();
-        showMessage('Hours Logged', `Recorded ${newLog.hours.toFixed(2)} hours${photoCount ? ` with ${photoCount} photo(s)` : ''} for ${currentUser.name}.`);
+        showMessage('Hours Logged', `Recorded ${newLog.hours.toFixed(1)} hours${attCount ? ` with ${attCount} file(s)` : ''} for ${currentUser.name}.`);
         switchTab('dashboard');
     });
-
     document.getElementById('admin-add-project-form').addEventListener('submit', (e) => {
         e.preventDefault();
         if (!isAdmin) return;
@@ -3963,7 +4506,7 @@ if (document.readyState === 'loading') {
             get: function () { return indexDesc.get.call(this); },
             set: function (v) { indexDesc.set.call(this, v); refresh(); }
         });
-        new MutationObserver(function () { queueMicrotask(refresh); })
+        new MutationObserver(function () { if (openCs && openCs.sel === sel) closeOpen(); queueMicrotask(refresh); })
             .observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected'] });
         sel.addEventListener('change', refresh);
         sel.addEventListener('focus', function () { trigger.focus(); });
@@ -4135,6 +4678,13 @@ if (document.readyState === 'loading') {
     document.addEventListener('dragstart', function (e) {
         var c = e.target.closest && e.target.closest('.task-card');
         if (c) { c.classList.add('dragging'); window.__dragging = true; }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var lb = document.getElementById('photo-lightbox-modal');
+        if (lb && !lb.classList.contains('hidden')) { window.closePhotoLightbox(); return; }
+        var pm = document.getElementById('post-detail-modal');
+        if (pm && !pm.classList.contains('hidden')) { window.closePostModal(); return; }
     });
     document.addEventListener('dragend', function () {
         window.__dragging = false;
