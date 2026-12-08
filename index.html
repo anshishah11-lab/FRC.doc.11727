@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>SlipStream Tracker | FRC 11727</title>
 
 <!-- Google Fonts: Inter -->
@@ -1165,7 +1166,11 @@ function personInSubteam(person, subteam) {
 }
 
 function downloadCSV(filename, headers, rows) {
-    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const escapeCell = (val) => {
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // block spreadsheet formula injection
+        return `"${s.replace(/"/g, '""')}"`;
+    };
     const lines = [headers.map(escapeCell).join(',')];
     rows.forEach(r => lines.push(r.map(escapeCell).join(',')));
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
