@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>SlipStream Tracker | FRC 11727</title>
+<title>SlipStream 11727</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23101a2c'/%3E%3Cpath d='M24 6 40 15v18L24 42 8 33V15z' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M13 20c7 0 11-3 22-1.5' stroke='%23ff6b1a' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Cpath d='M12 26h24' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 32c7 0 11 3 22 1.5' stroke='%2319c3e6' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 
 <!-- Google Fonts: Inter -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
 <!-- Font Awesome Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -22,86 +23,465 @@
 <script>
 tailwind.config = {
     theme: {
-            extend: {
-                        fontFamily: {
-                                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                                                    },
-                                                                colors: {
-                primary: '#0f2b5b',
-                primary_light: '#1d4486',
-                accent_orange: '#f97316',
-                accent_cyan: '#06b6d4',
-            }
-        }
-    }
+        extend: {
+            fontFamily: {
+                sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
+                display: ['Chakra Petch', 'sans-serif'],
+                mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            },
+            borderRadius: { md: '3px', lg: '3px', xl: '4px', '2xl': '6px', '3xl': '8px' },
+            colors: {
+                primary: '#101a2c',
+                primary_light: '#1f3150',
+                accent_orange: '#ff6b1a',
+                accent_cyan: '#19c3e6',
+                gray: {
+                    50: '#f4f6f9', 100: '#e9edf2', 200: '#d9dfe7', 300: '#c3ccd8', 400: '#8f9bad',
+                    500: '#667388', 600: '#4b576b', 700: '#364155', 800: '#18212f', 900: '#0e1520',
+                },
+            },
+        },
+    },
 };
 </script>
 
 <style>
+/* ==========================================================
+   SLIPSTREAM DESIGN SYSTEM  ("Machined Slipstream")
+   Surface: blueprint paper + graphite chrome
+   Signal:  orange (action)  /  cyan (info, live)
+   Type:    Chakra Petch (display, buttons)
+            IBM Plex Sans (body)
+            JetBrains Mono (labels, numbers, tabs)
+   Shape:   4-6px corners, hairline borders, hard-edge shadows
+   Motion:  expo-out easing, short (120-500ms), staggered entry
+   ========================================================== */
+:root {
+    --ink: #0e1520;
+    --graphite: #101a2c;
+    --graphite-2: #18263d;
+    --paper: #eceff4;
+    --line: #d3dae4;
+    --line-strong: #b9c3d1;
+    --muted: #667388;
+    --orange: #ff6b1a;
+    --cyan: #19c3e6;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+html { scroll-behavior: smooth; }
 body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f3f6fb;
-    color: #1f2937;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(rgba(16, 26, 44, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 26, 44, .05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-attachment: fixed;
 }
-.tab-content {
-    display: none;
+
+/* ---------- Copy control: only copy-worthy zones are selectable ---------- */
+html, body { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable="true"], .selectable, .selectable * {
+    -webkit-user-select: text; user-select: text;
 }
-.tab-content.active {
-    display: block;
-    animation: fadeIn 0.2s ease-out;
+img { -webkit-user-drag: none; }
+#log-photo-previews img, #photo-lightbox-img { -webkit-user-drag: auto; }
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #e4e9f0; }
+::-webkit-scrollbar-thumb { background: #b4bfce; border-radius: 3px; border: 2px solid #e4e9f0; }
+::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ---------- Typography ---------- */
+body h1, body h2, body h3 {
+    font-family: 'Chakra Petch', 'IBM Plex Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: .005em;
+    color: var(--ink);
 }
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
+body .uppercase {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 600;
+    letter-spacing: .07em;
+    font-size: 10.5px;
 }
-.no-scrollbar::-webkit-scrollbar {
-    display: none;
+body h3.uppercase { font-size: 12px; }
+body label.uppercase { color: var(--muted); }
+body .font-mono, body code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+body #stat-hours, body #stat-projects, body #stat-tasks {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
 }
-.no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+body p.text-gray-400.text-center, body div.text-gray-400.text-center, body p.text-gray-400.py-4 {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11.5px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+body .tab-content h1:not(.text-xl)::after {
+    content: ""; display: block; width: 36px; height: 3px; margin-top: 8px;
+    background: var(--orange);
+}
+.tab-content.enter h1:not(.text-xl)::after { animation: bar-grow .6s .12s var(--ease) both; }
+
+/* ---------- Page structure ---------- */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* flowing strips (replace the old checkered racing strips) */
+.checkered-strip, .checkered-strip-subtle, .racing-accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, var(--orange) 30%, var(--cyan) 70%, transparent 100%);
+    background-size: 220% 100%;
+    animation: streak 5s linear infinite;
+}
+.checkered-strip-subtle { opacity: .55; }
+.racing-accent-bar.h-1\.5 { height: 3px; }
+
+/* ---------- Panels ---------- */
+body .bg-white.rounded-2xl, body .bg-white.rounded-3xl {
+    position: relative;
+    border-color: var(--line);
+    box-shadow: 0 1px 0 rgba(16, 26, 44, .05), 0 16px 32px -20px rgba(16, 26, 44, .35);
+}
+body .bg-white.rounded-2xl::before, body .bg-white.rounded-3xl::before {
+    content: ""; position: absolute; top: -1px; left: 18px; width: 28px; height: 2px;
+    background: var(--orange); pointer-events: none; z-index: 2;
+    transition: width .35s var(--ease);
+}
+body .bg-white.rounded-2xl:hover::before { width: 56px; }
+body .bg-white.rounded-2xl.border-l-4::before { display: none; }
+
+/* ---------- Buttons ---------- */
+body button { font-family: 'Chakra Petch', 'IBM Plex Sans', sans-serif; letter-spacing: .03em; }
+body button:not(.cs-trigger):not(.cs-opt):not(.auth-tab) {
+    border-radius: 4px;
+    transition: transform .14s var(--ease), box-shadow .14s var(--ease),
+                background-color .18s, color .18s, border-color .18s;
+}
+body button[class*="bg-primary"], body button[class*="bg-accent"],
+body button[class*="bg-emerald-6"], body button[class*="bg-red-6"], body button[class*="bg-cyan-6"] {
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+body button[class*="bg-primary"]:hover, body button[class*="bg-accent"]:hover,
+body button[class*="bg-emerald-6"]:hover, body button[class*="bg-red-6"]:hover, body button[class*="bg-cyan-6"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, .3), 0 10px 18px -8px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+body button[class*="bg-primary"]:active, body button[class*="bg-accent"]:active,
+body button[class*="bg-emerald-6"]:active, body button[class*="bg-red-6"]:active, body button[class*="bg-cyan-6"]:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 rgba(0, 0, 0, .3), inset 0 2px 4px rgba(0, 0, 0, .25);
+}
+body button[class*="bg-gray-1"], body button[class*="bg-gray-2"], body button[class*="bg-emerald-50"], body button[class*="bg-red-50"], body button[class*="bg-white"][class*="border"] {
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 1px 0 rgba(16, 26, 44, .1);
+}
+body button[class*="bg-gray-1"]:hover, body button[class*="bg-gray-2"]:hover, body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover {
+    transform: translateY(-1px); border-color: var(--muted);
+}
+body button[class*="bg-gray-1"]:active, body button[class*="bg-gray-2"]:active, body button[class*="bg-emerald-50"]:active, body button[class*="bg-red-50"]:active {
+    transform: translateY(1px);
+}
+body button:disabled { opacity: .5; cursor: not-allowed; }
+body button:focus-visible, body a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+body .rounded-full[class*="px-"] { border-radius: 3px; }
+
+/* ---------- Inputs ---------- */
+body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), body textarea {
+    background-color: #fff;
+    border: 1px solid #c3ccd8;
+    border-radius: 4px;
+    font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]):hover, body textarea:hover { border-color: #9aa7ba; }
+body input:not([type=checkbox]):not([type=radio]):not([type=file]):focus, body textarea:focus {
+    outline: none;
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 0 3px rgba(255, 107, 26, .16) !important;
+}
+::placeholder { color: #9aa7ba; }
+input[type=checkbox], input[type=radio] { accent-color: var(--orange); }
+.sheet-cell-input {
+    width: 100%; background: transparent; border: 1px solid transparent !important;
+    padding: 5px 7px; font-size: 12px; border-radius: 4px; outline: none;
+    transition: background-color .15s, border-color .15s;
+}
+.sheet-cell-input:hover { background-color: #f4f6f9; }
+.sheet-cell-input:focus { background-color: #fff; border-color: var(--orange) !important; }
+body thead th {
+    font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+    letter-spacing: .07em; font-size: 10px; font-weight: 600;
+}
+
+/* ---------- Navigation ---------- */
+body nav.sticky {
+    background: linear-gradient(180deg, #14213a, #0d1626);
+    box-shadow: 0 12px 28px -14px rgba(5, 10, 20, .7);
+}
+.brand-word { font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .01em; }
+body .nav-tab-btn {
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 11px;
+    color: #a9b6cb;
+}
+body .nav-tab-btn:hover { color: #fff; }
+.nav-tab-btn::after {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px;
+    background: var(--orange); transform: scaleX(0); transform-origin: left;
+    transition: transform .3s var(--ease);
+}
+.nav-tab-btn.is-active { color: #fff; }
+.nav-tab-btn.is-active::after { transform: scaleX(1); }
+.logo-mark { color: #fff; }
+.lm-l { stroke-dasharray: 60; stroke-dashoffset: 60; animation: lm-draw .9s var(--ease) forwards; }
+.lm-l2 { animation-delay: .12s; }
+.lm-l3 { animation-delay: .24s; }
+
+/* ---------- Auth screen ---------- */
+.auth-stage {
+    position: relative; overflow: hidden;
+    background:
+        radial-gradient(900px 500px at 12% 108%, rgba(255, 107, 26, .22), transparent 60%),
+        radial-gradient(800px 500px at 92% -8%, rgba(25, 195, 230, .2), transparent 60%),
+        linear-gradient(160deg, #0f1a2f, #080e1a);
+}
+.auth-stage::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+}
+.auth-streams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gs-base { stroke: rgba(255, 255, 255, .07); stroke-width: 1.5; }
+.gs { stroke-dasharray: 260 1900; stroke-dashoffset: 2160; animation: gs-flow 11s linear infinite; }
+.gs2 { animation-duration: 14s; animation-delay: -4s; }
+.gs3 { animation-duration: 9s; animation-delay: -2s; }
+.gs4 { animation-duration: 16s; animation-delay: -9s; }
+.gs5 { animation-duration: 12s; animation-delay: -6s; }
+.auth-card { position: relative; z-index: 1; overflow: hidden; animation: rise .7s var(--ease) both; }
+.auth-brand {
+    display: flex; align-items: center; gap: 14px; padding: 26px 32px 22px; color: #fff;
+    background: linear-gradient(135deg, #14213a, #0b1424);
+}
+.auth-brand .logo-mark { width: 52px; height: 52px; flex: none; }
+.auth-title { font-size: 26px; line-height: 1; color: #fff !important; }
+.auth-title span { color: var(--orange); }
+.auth-tabs { display: flex; background: #f4f6f9; border-bottom: 1px solid var(--line); }
+body .auth-tab {
+    flex: 1; padding: 14px 0; position: relative; background: transparent; border-radius: 0;
+    font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 13px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    transition: color .2s, background-color .2s;
+}
+body .auth-tab:hover { color: var(--ink); }
+body .auth-tab.is-active { color: var(--ink); background: #fff; }
+.auth-tab::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+    background: var(--orange); transform: scaleX(0); transition: transform .35s var(--ease);
+}
+.auth-tab.is-active::after { transform: scaleX(1); }
+.auth-form > * { animation: rise .5s var(--ease) both; }
+.auth-form > *:nth-child(2) { animation-delay: .06s; }
+.auth-form > *:nth-child(3) { animation-delay: .12s; }
+.auth-form > *:nth-child(4) { animation-delay: .18s; }
+.auth-form > *:nth-child(5) { animation-delay: .24s; }
+.auth-form > *:nth-child(6) { animation-delay: .3s; }
+
+/* ---------- Kanban ---------- */
+.kanban-col {
+    background: #e8ecf2 !important;
+    border: 1px solid var(--line) !important;
+    border-top: 3px solid var(--muted) !important;
+    transition: background-color .2s, outline-color .2s;
+}
+.kanban-col:nth-child(2) { border-top-color: var(--cyan) !important; }
+.kanban-col:nth-child(3) { border-top-color: #17a673 !important; }
+.kanban-col h3, .kanban-col h3.uppercase { color: var(--ink) !important; }
+.kanban-col [id^="count-"] {
+    background: var(--graphite) !important; color: #fff !important;
+    font-family: 'JetBrains Mono', monospace;
 }
 .kanban-col.drag-over {
-    outline: 2px dashed #1d4486;
-    outline-offset: -4px;
-    background-color: rgba(29, 68, 134, 0.08);
+    outline: 2px dashed var(--orange); outline-offset: -5px;
+    background: rgba(255, 107, 26, .07) !important;
+    animation: pulse-out 1s ease-in-out infinite;
 }
 .task-card {
-    cursor: grab;
+    cursor: grab; border-left: 3px solid var(--muted) !important;
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s, opacity .2s;
 }
-.task-card:active {
-    cursor: grabbing;
+.task-card[data-status="in_progress"] { border-left-color: var(--cyan) !important; }
+.task-card[data-status="done"] { border-left-color: #17a673 !important; }
+.task-card:hover { transform: translateY(-2px); box-shadow: 0 14px 24px -14px rgba(16, 26, 44, .5); }
+.task-card:active { cursor: grabbing; }
+.task-card.dragging { opacity: .5; transform: rotate(1.5deg) scale(1.02); box-shadow: 0 22px 34px -16px rgba(16, 26, 44, .6); }
+.task-card.flash { animation: flash 1.3s var(--ease); }
+
+/* ---------- Modals ---------- */
+body > div.fixed.inset-0.z-50:not(.hidden) {
+    background: rgba(8, 14, 26, .62);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    animation: fade-in .2s ease-out;
 }
-.checkered-strip {
-    height: 6px;
-    background-image: repeating-conic-gradient(rgba(255, 255, 255, 0.92) 0% 25%, rgba(15, 43, 91, 0.92) 0% 50%);
-    background-size: 12px 12px;
+body > div.fixed.inset-0.z-50:not(.hidden) > div { animation: modal-in .32s var(--ease); }
+
+/* ---------- Custom dropdown ---------- */
+.cs { position: relative; display: inline-block; vertical-align: middle; min-width: 0; }
+.cs.w-full { display: block; }
+.cs > select {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; pointer-events: none; z-index: -1;
 }
-.checkered-strip-subtle {
-    height: 5px;
-    background-image: repeating-conic-gradient(rgba(15, 43, 91, 0.14) 0% 25%, transparent 0% 50%);
-    background-size: 10px 10px;
+body .cs-trigger {
+    width: 100%; min-height: 40px; padding: 0 12px; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 1px solid #c3ccd8; border-radius: 4px;
+    font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0;
+    color: var(--ink); text-align: left; position: relative; overflow: hidden;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
-.racing-accent-bar {
-    background: linear-gradient(90deg, #0f2b5b 0%, #1d4486 55%, #06b6d4 80%, #f97316 100%);
+.cs-trigger::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--orange); transform: scaleY(0); transition: transform .22s var(--ease);
 }
-.sheet-cell-input {
-    width: 100%;
-    background: transparent;
-    border: 1px solid transparent;
-    padding: 5px 7px;
-    font-size: 12px;
-    border-radius: 6px;
-    outline: none;
-    transition: background-color 0.15s, border-color 0.15s;
+body .cs-trigger:hover { border-color: #9aa7ba; }
+.cs.is-open .cs-trigger, body .cs-trigger:focus-visible {
+    border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255, 107, 26, .16); outline: none;
 }
-.sheet-cell-input:hover {
-    background-color: #f8fafc;
+.cs.is-open .cs-trigger::before { transform: scaleY(1); }
+.cs-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-label.is-placeholder { color: #8f9bad; }
+.cs-chev { flex: none; color: var(--muted); transition: transform .28s var(--ease), color .2s; }
+.cs.is-open .cs-chev { transform: rotate(180deg); color: var(--orange); }
+.cs-compact .cs-trigger { min-height: 28px; padding: 0 8px; font-size: 12px; border-color: transparent; background: transparent; }
+.cs-compact .cs-trigger:hover { background: #f4f6f9; }
+.cs-panel {
+    position: fixed; z-index: 1000; padding: 4px; overflow: auto;
+    width: max-content; max-width: min(360px, calc(100vw - 16px)); max-height: 264px;
+    background: #fff; border: 1px solid var(--line-strong); border-radius: 6px;
+    box-shadow: 0 22px 44px -14px rgba(8, 14, 26, .4), 0 2px 0 rgba(8, 14, 26, .05);
+    transform-origin: top center; animation: cs-in .18s var(--ease);
 }
-.sheet-cell-input:focus {
-    background-color: #ffffff;
-    border-color: #1d4486;
-    box-shadow: 0 0 0 2px rgba(29, 68, 134, 0.15);
+.cs-panel.up { transform-origin: bottom center; }
+body .cs-opt {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; padding: 8px 10px; border-radius: 3px; text-align: left;
+    font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 13.5px; letter-spacing: 0;
+    color: #2b3750; background: transparent; transition: background-color .12s;
+}
+.cs-opt::before {
+    content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--orange);
+    transform: scaleY(0); transition: transform .16s var(--ease);
+}
+body .cs-opt:hover, body .cs-opt.is-active { background: #eef2f7; }
+.cs-opt:hover::before, .cs-opt.is-active::before { transform: scaleY(1); }
+.cs-opt[aria-selected="true"] { font-weight: 600; color: var(--ink); }
+.cs-opt[aria-selected="true"] svg { color: var(--orange); flex: none; }
+.cs-opt:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- Review fixes ---------- */
+body nav #nav-log-hours-btn, body nav #nav-admin-login-btn, body nav .nav-tab-btn {
+    font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; font-size: 11px;
+}
+body nav #nav-admin-login-btn { color: #a9b6cb; }
+body nav #nav-admin-btn { background: transparent; }
+.task-card:focus, .task-card:focus-visible { outline: none; }
+body #log-photo-dropzone {
+    background: #f4f6f9; border: 1px dashed var(--line-strong);
+    transition: border-color .2s, background-color .2s;
+}
+body #log-photo-dropzone:hover { border-color: var(--orange); background: #fff4ec; }
+body #log-photo-dropzone * { color: var(--ink); }
+body #log-photo-dropzone i { color: var(--orange); }
+body button[class*="bg-emerald-6"], body button[class*="bg-red-6"], body button[class*="bg-cyan-6"] {
+    background-color: var(--graphite) !important; color: #fff; border-left: 3px solid var(--muted);
+}
+body button[class*="bg-emerald-6"]:hover, body button[class*="bg-red-6"]:hover, body button[class*="bg-cyan-6"]:hover { background-color: var(--graphite-2) !important; }
+body button[class*="bg-emerald-6"] { border-left-color: #17a673; }
+body button[class*="bg-red-6"] { border-left-color: #e5484d; }
+body button[class*="bg-cyan-6"] { border-left-color: var(--cyan); }
+body #sheet-editor-body td:last-child, body #sheet-editor-head th:last-child { white-space: nowrap; }
+body #sheet-editor-body td, body #sheet-editor-head th { padding-right: 12px; }
+
+/* ---------- Review fixes 2 ---------- */
+body nav .nav-tab-btn, body nav #nav-log-hours-btn, body nav #nav-admin-login-btn { flex-shrink: 0; white-space: nowrap; }
+body nav .brand-word, body nav .logo-mark { flex-shrink: 0; white-space: nowrap; }
+body nav > div > div { flex-wrap: nowrap; }
+body nav > div > div > div:first-child { flex: none; }
+body nav > div > div > div:nth-child(2) { flex: 1 1 auto; min-width: 0; justify-content: center; }
+body nav > div > div > div:last-child { flex: none; }
+@media (max-width: 1024px) { body nav .brand-word { display: none; } }
+@media (max-width: 760px) { body nav #nav-user-name { display: none; } }
+body button[class*="bg-emerald-50"], body button[class*="bg-red-50"] {
+    background-color: #fff !important; color: var(--ink) !important; border: 1px solid var(--line-strong); border-left-width: 3px;
+}
+body button[class*="bg-emerald-50"] { border-left-color: #17a673; }
+body button[class*="bg-red-50"] { border-left-color: #e5484d; }
+body button[class*="bg-emerald-50"]:hover, body button[class*="bg-red-50"]:hover { background-color: #f4f6f9 !important; }
+.sheet-cell-input { min-width: 120px; }
+.auth-card { animation-name: rise-solid; }
+@keyframes rise-solid { from { transform: translateY(16px); } to { transform: none; } }
+
+/* ---------- Toast ---------- */
+.toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 1100; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+    background: var(--graphite); color: #fff; border-left: 3px solid var(--orange);
+    padding: 10px 16px; border-radius: 4px; font-size: 13px; font-weight: 500;
+    box-shadow: 0 18px 32px -12px rgba(0, 0, 0, .5); animation: toast-in .35s var(--ease);
+}
+.toast.out { opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+
+/* ---------- Entry choreography (replays on tab change only) ---------- */
+.tab-content.enter > * { animation: rise .55s var(--ease) both; }
+.tab-content.enter > *:nth-child(2) { animation-delay: .05s; }
+.tab-content.enter > *:nth-child(3) { animation-delay: .1s; }
+.tab-content.enter > *:nth-child(4) { animation-delay: .15s; }
+.tab-content.enter > *:nth-child(5) { animation-delay: .2s; }
+.tab-content.enter > *:nth-child(6) { animation-delay: .25s; }
+.tab-content.enter .task-list > *, .tab-content.enter #dash-my-tasks > *, .tab-content.enter #dash-recent-logs > *,
+.tab-content.enter #recap-content > *, .tab-content.enter #student-summary > *, .tab-content.enter #student-logs > *,
+.tab-content.enter #subteam-meetings-leaderboard > * {
+    animation: rise .5s var(--ease) both;
+}
+.tab-content.enter .task-list > *:nth-child(1), .tab-content.enter #dash-my-tasks > *:nth-child(1), .tab-content.enter #dash-recent-logs > *:nth-child(1), .tab-content.enter #recap-content > *:nth-child(1), .tab-content.enter #subteam-meetings-leaderboard > *:nth-child(1) { animation-delay: .18s; }
+.tab-content.enter .task-list > *:nth-child(2), .tab-content.enter #dash-my-tasks > *:nth-child(2), .tab-content.enter #dash-recent-logs > *:nth-child(2), .tab-content.enter #recap-content > *:nth-child(2), .tab-content.enter #subteam-meetings-leaderboard > *:nth-child(2) { animation-delay: .23s; }
+.tab-content.enter .task-list > *:nth-child(3), .tab-content.enter #dash-my-tasks > *:nth-child(3), .tab-content.enter #dash-recent-logs > *:nth-child(3), .tab-content.enter #recap-content > *:nth-child(3), .tab-content.enter #subteam-meetings-leaderboard > *:nth-child(3) { animation-delay: .28s; }
+.tab-content.enter .task-list > *:nth-child(4), .tab-content.enter #dash-my-tasks > *:nth-child(4), .tab-content.enter #dash-recent-logs > *:nth-child(4), .tab-content.enter #recap-content > *:nth-child(4), .tab-content.enter #subteam-meetings-leaderboard > *:nth-child(4) { animation-delay: .33s; }
+.tab-content.enter .task-list > *:nth-child(n+5), .tab-content.enter #dash-my-tasks > *:nth-child(n+5), .tab-content.enter #dash-recent-logs > *:nth-child(n+5), .tab-content.enter #recap-content > *:nth-child(n+5), .tab-content.enter #subteam-meetings-leaderboard > *:nth-child(n+5) { animation-delay: .38s; }
+
+/* ---------- Keyframes ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes cs-in { from { opacity: 0; transform: scaleY(.92) translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes streak { from { background-position: 0% 0; } to { background-position: -220% 0; } }
+@keyframes gs-flow { to { stroke-dashoffset: 0; } }
+@keyframes lm-draw { to { stroke-dashoffset: 0; } }
+@keyframes bar-grow { from { width: 0; } to { width: 36px; } }
+@keyframes pulse-out { 0%, 100% { outline-offset: -5px; } 50% { outline-offset: -8px; } }
+@keyframes flash {
+    0% { box-shadow: 0 0 0 0 rgba(255, 107, 26, .75); transform: scale(1.025); }
+    100% { box-shadow: 0 0 0 14px rgba(255, 107, 26, 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 </style>
 </head>
@@ -110,33 +490,30 @@ body {
 <!-- ============================================================ -->
 <!-- AUTHENTICATION / SIGN-IN SCREEN                              -->
 <!-- ============================================================ -->
-<div id="auth-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary via-[#133673] to-[#0a1d3f] p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-white/10">
-        <!-- Header Banner -->
-        <div class="bg-primary px-8 pt-8 pb-6 text-center relative overflow-hidden">
-            <div class="absolute -top-10 -right-10 w-36 h-36 bg-accent_cyan/15 rounded-full blur-2xl"></div>
-            <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-accent_orange/20 rounded-full blur-2xl"></div>
-            <div class="relative z-10 flex flex-col items-center">
-                <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-3 shadow-inner relative">
-                    <i class="fa-solid fa-robot text-accent_cyan text-3xl"></i>
-                    <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-lg bg-accent_orange text-white text-[10px] flex items-center justify-center shadow">
-                        <i class="fa-solid fa-flag-checkered"></i>
-                    </span>
-                </div>
-                <h1 class="text-2xl font-black text-white tracking-tight">SlipStream <span class="text-accent_orange">11727</span></h1>
-                <p class="text-blue-200 text-xs font-medium mt-1"><i class="fa-solid fa-gauge-high text-accent_cyan mr-1"></i>FRC Build Season Hours &amp; Task Tracker</p>
-            </div>
+<div id="auth-screen" class="min-h-screen flex items-center justify-center auth-stage p-4">
+    <svg class="auth-streams" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+        <g stroke-linecap="round">
+            <path class="gs-base" d="M-50 640C300 560 520 720 860 600S1300 480 1500 540"/>
+            <path class="gs-base" d="M-50 300C260 360 520 200 900 280S1250 380 1500 260"/>
+            <path class="gs-base" d="M-50 780C340 700 640 820 1000 720S1340 660 1500 700"/>
+            <path class="gs-base" d="M-50 140C300 100 600 220 960 130S1300 60 1500 120"/>
+            <path class="gs-base" d="M-50 480C320 440 560 560 920 470S1280 400 1500 440"/>
+            <path class="gs" pathLength="2160" stroke="#ff6b1a" stroke-width="2.4" d="M-50 640C300 560 520 720 860 600S1300 480 1500 540"/>
+            <path class="gs gs2" pathLength="2160" stroke="#19c3e6" stroke-width="2.4" d="M-50 300C260 360 520 200 900 280S1250 380 1500 260"/>
+            <path class="gs gs3" pathLength="2160" stroke="#ff6b1a" stroke-width="2" d="M-50 780C340 700 640 820 1000 720S1340 660 1500 700"/>
+            <path class="gs gs4" pathLength="2160" stroke="#19c3e6" stroke-width="2" d="M-50 140C300 100 600 220 960 130S1300 60 1500 120"/>
+            <path class="gs gs5" pathLength="2160" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.6" d="M-50 480C320 440 560 560 920 470S1280 400 1500 440"/>
+        </g>
+    </svg>
+    <div class="bg-white rounded-2xl w-full max-w-md auth-card border border-white/10 shadow-2xl">
+        <div class="auth-brand">
+            <svg class="logo-mark " viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3.5 42 14v20L24 44.5 6 34V14z" fill="rgba(255,255,255,.06)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path class="lm-l" d="M11 18c8 0 13-3.5 26-1.5" stroke="#ff6b1a" stroke-width="2.6" stroke-linecap="round"/><path class="lm-l lm-l2" d="M9 24h30" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="lm-l lm-l3" d="M11 30c8 0 13 3.5 26 1.5" stroke="#19c3e6" stroke-width="2.6" stroke-linecap="round"/></svg>
+            <h1 class="auth-title brand-word font-bold tracking-tight">SlipStream <span>11727</span></h1>
         </div>
         <div class="checkered-strip"></div>
-
-        <!-- Auth Tabs -->
-        <div class="flex border-b border-gray-200 bg-gray-50">
-            <button type="button" id="tab-signin" onclick="switchAuthMode('signin')" class="flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition">
-                Member / Mentor Sign In
-            </button>
-            <button type="button" id="tab-signup" onclick="switchAuthMode('signup')" class="flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition">
-                New Account
-            </button>
+        <div class="auth-tabs">
+            <button type="button" id="tab-signin" onclick="switchAuthMode('signin')" class="auth-tab is-active">Sign in</button>
+            <button type="button" id="tab-signup" onclick="switchAuthMode('signup')" class="auth-tab">New account</button>
         </div>
 
         <div class="p-6 sm:p-8 space-y-5">
@@ -147,26 +524,26 @@ body {
             </div>
 
             <!-- Sign In Form -->
-            <form id="signin-form" class="space-y-4">
+            <form id="signin-form" class="space-y-4 auth-form">
                 <div>
-                    <label for="signin-email" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Student or Mentor Email / Name</label>
-                    <input type="text" id="signin-email" required placeholder="you@example.com or Full Name" class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary focus:border-primary transition">
+                    <label for="signin-email" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Email or name</label>
+                    <input type="text" id="signin-email" required class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary focus:border-primary transition">
                 </div>
                 <div id="quick-select-wrapper" class="hidden">
-                    <label for="signin-quick-select" class="block text-xs font-bold text-gray-500 uppercase mb-1.5">Or Select Existing Member / Mentor</label>
+                    <label for="signin-quick-select" class="block text-xs font-bold text-gray-500 uppercase mb-1.5">Member</label>
                     <select id="signin-quick-select" onchange="handleQuickSelect(this.value)" class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 text-gray-700 outline-none focus:ring-2 focus:ring-primary">
-                        <option value="">-- Choose from roster --</option>
+                        <option value="">Select member</option>
                     </select>
                 </div>
                 <button type="submit" class="w-full py-3 bg-primary hover:bg-primary_light text-white font-bold rounded-xl shadow-md transition text-sm">
-                    Sign In to Workspace <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    Sign in
                 </button>
             </form>
 
             <!-- Sign Up Form -->
-            <form id="signup-form" class="hidden space-y-4">
+            <form id="signup-form" class="hidden space-y-4 auth-form">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Account Type</label>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Role</label>
                     <div class="grid grid-cols-2 gap-2">
                         <label class="cursor-pointer">
                             <input type="radio" name="signup-role" value="student" checked onchange="toggleSignupCompanyField()" class="peer sr-only">
@@ -184,40 +561,30 @@ body {
                 </div>
                 <div>
                     <label for="signup-name" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Full Name</label>
-                    <input type="text" id="signup-name" required placeholder="Alex Rivera" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                    <input type="text" id="signup-name" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div>
-                    <label for="signup-email" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Email Address</label>
-                    <input type="email" id="signup-email" required placeholder="alex@school.edu" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                    <label for="signup-email" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Email</label>
+                    <input type="email" id="signup-email" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div id="signup-company-wrapper" class="hidden">
-                    <label for="signup-company" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Company / Employer (For Volunteer Hours)</label>
-                    <input type="text" id="signup-company" placeholder="e.g., Boeing, Microsoft, Amazon" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                    <label for="signup-company" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Company</label>
+                    <input type="text" id="signup-company" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div id="signup-subteam-single-wrap">
-                    <label for="signup-subteam" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Primary Subteam</label>
+                    <label for="signup-subteam" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Subteam</label>
                     <select id="signup-subteam" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-primary"></select>
                 </div>
                 <div id="signup-subteams-multi-wrap" class="hidden space-y-1.5">
-                    <label class="block text-xs font-bold text-gray-700 uppercase">Subteams Mentored (Select 1 or more)</label>
+                    <label class="block text-xs font-bold text-gray-700 uppercase">Subteams</label>
                     <div id="signup-mentor-subteam-pills" class="flex flex-wrap gap-1.5"></div>
                 </div>
                 <button type="submit" class="w-full py-3 bg-accent_orange hover:bg-orange-600 text-white font-bold rounded-xl shadow-md transition text-sm">
-                    Create Profile &amp; Join <i class="fa-solid fa-user-plus ml-1.5"></i>
+                    Create account
                 </button>
             </form>
 
-            <!-- Footer Online Status -->
-            <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
-                <div class="flex items-center gap-1.5 text-gray-500">
-                    <span id="auth-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="auth-sync-label">Connecting to Firebase Firestore...</span>
-                </div>
-                <button type="button" onclick="forceSaveAndSync(true)" class="text-primary hover:text-primary_light font-bold hover:underline flex items-center gap-1">
-                    <i class="fa-solid fa-rotate"></i> Sync Now
-                </button>
-            </div>
-        </div>
+                    </div>
     </div>
 </div>
 
@@ -228,18 +595,15 @@ body {
     <!-- Top Navigation Bar -->
     <nav class="bg-primary text-white shadow-lg sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+            <div class="flex items-center justify-between py-3 gap-3">
                 <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
-                    <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center relative">
-                        <i class="fa-solid fa-robot text-accent_cyan text-lg"></i>
-                        <i class="fa-solid fa-flag-checkered text-[9px] text-accent_orange absolute -bottom-0.5 -right-0.5"></i>
-                    </div>
+                    <svg class="logo-mark w-9 h-9" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3.5 42 14v20L24 44.5 6 34V14z" fill="rgba(255,255,255,.06)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path class="lm-l" d="M11 18c8 0 13-3.5 26-1.5" stroke="#ff6b1a" stroke-width="2.6" stroke-linecap="round"/><path class="lm-l lm-l2" d="M9 24h30" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="lm-l lm-l3" d="M11 30c8 0 13 3.5 26 1.5" stroke="#19c3e6" stroke-width="2.6" stroke-linecap="round"/></svg>
                     <div>
-                        <span class="font-black text-lg tracking-tight">SlipStream <span class="text-accent_orange">11727</span></span>
+                        <span class="brand-word text-xl tracking-tight">SlipStream <span class="text-accent_orange">11727</span></span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
                     <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Dashboard</button>
                     <button type="button" data-tab="kanban" onclick="switchTab('kanban')" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-white/10 transition whitespace-nowrap">Tasks</button>
                     <button type="button" id="nav-log-hours-btn" data-tab="log" onclick="switchTab('log')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-accent_orange hover:bg-orange-600 transition whitespace-nowrap shadow-sm">+ Log Hours</button>
@@ -254,11 +618,6 @@ body {
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="forceSaveAndSync(true)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition" title="Sync with Firebase Firestore">
-                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <i id="sync-spin-icon" class="fa-solid fa-arrows-rotate text-[11px] text-accent_cyan"></i>
-                        <span id="sync-status-text">Connecting...</span>
-                    </button>
                     <button type="button" onclick="openEditProfileModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition" title="Edit Profile">
                         <i class="fa-solid fa-user-circle text-accent_cyan"></i>
                         <span id="nav-user-name">Member</span>
@@ -281,8 +640,7 @@ body {
         <section id="view-dashboard" class="tab-content active space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl sm:text-3xl font-black text-gray-800">Welcome back, <span id="dash-user-name" class="text-primary">Team</span>!</h1>
-                    <p class="text-sm text-gray-500 mt-1">Track FRC 11727 build hours, tasks, and subteam progress in real time.</p>
+                    <h1 class="text-2xl sm:text-3xl font-black text-gray-800">Welcome back, <span id="dash-user-name" class="text-primary">Team</span></h1>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="dash-log-hours-btn" onclick="switchTab('log')" class="px-4 py-2.5 bg-accent_orange hover:bg-orange-600 text-white font-bold rounded-xl shadow-md transition text-sm">
@@ -297,17 +655,14 @@ body {
             <!-- Summary Stat Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-accent_orange relative overflow-hidden">
-                    <i class="fa-solid fa-gauge-high text-gray-100 text-5xl absolute -right-2 -bottom-2"></i>
-                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider relative z-10">Total Team Hours</p>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider relative z-10">Team hours</p>
                     <p id="stat-hours" class="text-4xl font-black text-gray-800 mt-2 relative z-10">0.0</p>
                 </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-primary relative overflow-hidden">
-                    <i class="fa-solid fa-flag-checkered text-gray-100 text-5xl absolute -right-2 -bottom-2"></i>
                     <p class="text-xs font-bold text-gray-500 uppercase tracking-wider relative z-10">Active Projects</p>
                     <p id="stat-projects" class="text-4xl font-black text-gray-800 mt-2 relative z-10">0</p>
                 </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 border-l-4 border-l-accent_cyan relative overflow-hidden">
-                    <i class="fa-solid fa-stopwatch text-gray-100 text-5xl absolute -right-2 -bottom-2"></i>
                     <p class="text-xs font-bold text-gray-500 uppercase tracking-wider relative z-10">Open Tasks</p>
                     <p id="stat-tasks" class="text-4xl font-black text-gray-800 mt-2 relative z-10">0</p>
                 </div>
@@ -317,7 +672,7 @@ body {
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
                     <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-thumbtack text-accent_orange mr-2"></i>My Assigned Tasks</h2>
+                        <h2 class="text-lg font-bold text-gray-800">My Assigned Tasks</h2>
                         <button type="button" onclick="switchTab('kanban')" class="text-xs font-bold text-primary hover:underline">Open Board &rarr;</button>
                     </div>
                     <div id="dash-my-tasks" class="space-y-2.5"></div>
@@ -325,7 +680,7 @@ body {
 
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
                     <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-bolt text-accent_cyan mr-2"></i>Recent Team Logs</h2>
+                        <h2 class="text-lg font-bold text-gray-800">Recent Team Logs</h2>
                         <button type="button" onclick="switchTab('recaps')" class="text-xs font-bold text-primary hover:underline">View Recaps &rarr;</button>
                     </div>
                     <div id="dash-recent-logs" class="space-y-2.5"></div>
@@ -339,8 +694,7 @@ body {
         <section id="view-kanban" class="tab-content space-y-6">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-gray-800">Task Kanban Board</h1>
-                    <p class="text-sm text-gray-500">Drag cards between columns or click a card to edit details.</p>
+                    <h1 class="text-2xl font-black text-gray-800">Tasks</h1>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="kanban-project-select" onchange="renderKanban()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-sm font-medium outline-none focus:ring-2 focus:ring-primary"></select>
@@ -394,15 +748,13 @@ body {
                 <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-accent_cyan flex items-center justify-center mx-auto text-xl">
                     <i class="fa-solid fa-chalkboard-user"></i>
                 </div>
-                <h1 class="text-xl font-black text-gray-800">Mentor Volunteer Hours Are Logged Automatically</h1>
-                <p class="text-sm text-gray-600">Mentors do not need to submit manual hour logs here. At the end of each subteam meeting, an Admin records mentor attendance and emails your company volunteer hours summary automatically.</p>
+                <h1 class="text-xl font-black text-gray-800">Mentor hours are logged automatically</h1>
                 <button type="button" onclick="switchTab('dashboard')" class="px-4 py-2 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs transition">
                     Return to Dashboard
                 </button>
             </div>
             <div id="student-log-form-wrap" class="bg-white rounded-2xl shadow-md border border-gray-200 p-6 sm:p-8">
-                <h1 class="text-2xl font-black text-gray-800 mb-1"><i class="fa-solid fa-stopwatch text-accent_orange mr-2"></i>Log Build Hours</h1>
-                <p class="text-sm text-gray-500 mb-6">Record what you worked on during today's meeting or build session.</p>
+                <h1 class="text-2xl font-black text-gray-800 mb-6">Log hours</h1>
 
                 <form id="log-form" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -411,7 +763,7 @@ body {
                             <select id="log-project" required onchange="populateLogTasks()" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary bg-white"></select>
                         </div>
                         <div>
-                            <label for="log-task-link" class="block text-xs font-bold text-gray-700 uppercase mb-1">Linked Task (Optional)</label>
+                            <label for="log-task-link" class="block text-xs font-bold text-gray-700 uppercase mb-1">Task</label>
                             <select id="log-task-link" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary bg-white"></select>
                         </div>
                     </div>
@@ -421,32 +773,32 @@ body {
                             <input type="date" id="log-date" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                         </div>
                         <div>
-                            <label for="log-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Hours Worked</label>
-                            <input type="number" id="log-hours" step="0.25" min="0.25" max="24" required placeholder="e.g., 2.5" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                            <label for="log-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Hours</label>
+                            <input type="number" id="log-hours" step="0.25" min="0.25" max="24" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                         </div>
                     </div>
                     <div>
-                        <label for="log-task" class="block text-xs font-bold text-gray-700 uppercase mb-1">Documentation / What did you accomplish?</label>
-                        <textarea id="log-task" rows="3" required placeholder="Describe your work, parts built, code tested, outreach progress, etc." class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"></textarea>
+                        <label for="log-task" class="block text-xs font-bold text-gray-700 uppercase mb-1">Work done</label>
+                        <textarea id="log-task" rows="3" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"></textarea>
                     </div>
                     <div>
-                        <label for="log-blockers" class="block text-xs font-bold text-gray-700 uppercase mb-1">Blockers / Needs (Optional)</label>
-                        <input type="text" id="log-blockers" placeholder="Missing parts, waiting on CAD, need mentor review..." class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                        <label for="log-blockers" class="block text-xs font-bold text-gray-700 uppercase mb-1">Blockers</label>
+                        <input type="text" id="log-blockers" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Attach Photos (Optional &bull; Apple Photos, Google Photos, Camera)</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Photos</label>
                         <input type="file" id="log-photos" accept="image/*" multiple onchange="handleLogPhotoSelect(event)" class="hidden">
                         <div id="log-photo-dropzone" onclick="document.getElementById('log-photos').click()" ondragover="event.preventDefault(); this.classList.add('border-primary','bg-blue-50');" ondragleave="this.classList.remove('border-primary','bg-blue-50');" ondrop="handleLogPhotoDrop(event)" class="cursor-pointer p-4 border-2 border-dashed border-blue-200 hover:border-primary bg-blue-50/40 hover:bg-blue-50/80 rounded-xl transition flex flex-col sm:flex-row items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 text-primary text-xs font-bold">
                                 <i class="fa-solid fa-images text-accent_cyan text-base"></i>
-                                <span>Choose Photos, Take Picture, Drop, or Paste (Ctrl/Cmd+V)</span>
+                                <span>Add photos</span>
                             </div>
-                            <span id="log-photo-status" class="text-[11px] text-gray-500">Up to 3 photos per log</span>
+                            <span id="log-photo-status" class="text-[11px] text-gray-500">Max 3</span>
                         </div>
                         <div id="log-photo-previews" class="grid grid-cols-3 gap-3 mt-3 hidden"></div>
                     </div>
                     <button type="submit" class="w-full py-3 bg-primary hover:bg-primary_light text-white font-bold rounded-xl shadow-md transition text-sm">
-                        Submit Hours Log
+                        Submit
                     </button>
                 </form>
             </div>
@@ -458,8 +810,7 @@ body {
         <section id="view-recaps" class="tab-content space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-gray-800">Subteam Recaps</h1>
-                    <p class="text-sm text-gray-500">Review progress and blockers across subteams.</p>
+                    <h1 class="text-2xl font-black text-gray-800">Recaps</h1>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <select id="recap-timeframe" onchange="generateRecap()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-sm font-medium outline-none">
@@ -474,7 +825,7 @@ body {
                     </button>
                 </div>
             </div>
-            <div id="recap-content" class="space-y-4"></div>
+            <div id="recap-content" class="selectable space-y-4"></div>
         </section>
 
         <!-- ======================================================== -->
@@ -483,8 +834,7 @@ body {
         <section id="view-student" class="tab-content space-y-6">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-gray-800">Team &amp; Subteam Leaderboard</h1>
-                    <p class="text-sm text-gray-500">Compare hours across the whole team or filter by subteam and member.</p>
+                    <h1 class="text-2xl font-black text-gray-800">Leaderboard</h1>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <select id="leaderboard-subteam-select" onchange="handleLeaderboardSubteamChange()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-sm font-medium outline-none min-w-[180px]"></select>
@@ -492,7 +842,7 @@ body {
                 </div>
             </div>
             <div id="student-summary" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
-            <div id="student-logs" class="space-y-4"></div>
+            <div id="student-logs" class="selectable space-y-4"></div>
 
             <!-- Public Subteam Completed Meetings Leaderboard -->
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
@@ -500,8 +850,7 @@ body {
                 <div class="p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-lg font-black text-gray-800"><i class="fa-solid fa-flag-checkered text-accent_orange mr-2"></i>Subteam Meetings Completed Leaderboard</h2>
-                            <p class="text-xs text-gray-500">Public tally of official completed meetings logged by each subteam.</p>
+                            <h2 class="text-lg font-black text-gray-800">Meetings completed</h2>
                         </div>
                         <span id="total-meetings-badge" class="self-start sm:self-auto px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-extrabold">0 Total Sessions</span>
                     </div>
@@ -516,62 +865,20 @@ body {
         <section id="view-admin" class="tab-content space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-shield-halved text-primary mr-2"></i>Admin Dashboard</h1>
-                    <p class="text-sm text-gray-500">Manage team projects, roster, live Firebase data, exports, meeting broadcasts, and automated task reminders.</p>
+                    <h1 class="text-2xl font-black text-gray-800">Admin</h1>
                 </div>
                 <button type="button" onclick="adminLogout()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-xl text-xs sm:text-sm transition self-start sm:self-auto">
                     <i class="fa-solid fa-lock mr-1.5"></i>Lock Admin Mode
                 </button>
             </div>
 
-            <!-- Row 1: Firebase Firestore Sync Info & Documentation Log Exports -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Firebase Firestore Sync Info -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4 flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-fire text-accent_orange mr-2"></i>Firebase Firestore Sync</h2>
-                            <span id="admin-sync-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Connecting...</span>
-                        </div>
-
-                        <p class="text-xs text-gray-500">Real-time cloud sync is active with zero CORS issues. Every edit updates all connected team devices automatically.</p>
-
-                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5 text-xs">
-                            <div class="flex items-center justify-between">
-                                <span class="text-gray-500 font-semibold">Project ID</span>
-                                <code class="font-mono font-bold text-primary bg-blue-50 px-2 py-0.5 rounded">frc-documentation</code>
-                            </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-gray-500 font-semibold shrink-0">Collections</span>
-                                <span class="font-mono text-[11px] text-gray-700 text-right">students, projects, tasks, logs, meetings, mentorLogs</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-gray-500 font-semibold">Member Deletion</span>
-                                <span class="text-emerald-700 font-bold"><i class="fa-solid fa-shield-check mr-1"></i>Protected (Archive-Only)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-gray-100">
-                        <span class="text-gray-500">Last verified sync: <strong id="admin-last-sync" class="text-gray-800">Connecting...</strong></span>
-                        <div class="flex gap-1.5">
-                            <a href="https://console.firebase.google.com/project/frc-documentation/firestore" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-xs transition">
-                                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Console
-                            </a>
-                            <button type="button" onclick="forceSaveAndSync(true)" class="px-3 py-1.5 bg-primary hover:bg-primary_light text-white font-bold rounded-lg text-xs transition">
-                                <i class="fa-solid fa-rotate mr-1"></i>Refresh Now
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
+            <div class="grid grid-cols-1 gap-6">
                 <!-- Documentation Log Exports -->
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4 flex flex-col justify-between">
                     <div class="space-y-3">
-                        <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-file-export text-accent_orange mr-2"></i>Documentation Log Exports</h2>
-                        <p class="text-xs text-gray-500">Export full engineering logs, hours, and blockers filtered by subteam for FRC Impact / Engineering Inspiration binders.</p>
+                        <h2 class="text-base font-bold text-gray-800">Exports</h2>
                         <div>
-                            <label for="admin-export-subteam" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Filter by Subteam</label>
+                            <label for="admin-export-subteam" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Subteam</label>
                             <select id="admin-export-subteam" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"></select>
                         </div>
                     </div>
@@ -595,8 +902,7 @@ body {
                 <div class="p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-black text-gray-800"><i class="fa-solid fa-table-cells text-emerald-600 mr-2"></i>Live Editable Firebase Data Editor</h2>
-                            <p class="text-xs text-gray-500">Click any cell to edit inline, add rows, or delete rows (members are archive-only). Edits save directly to Firestore.</p>
+                            <h2 class="text-lg font-black text-gray-800">Data editor</h2>
                         </div>
                         <div class="flex items-center gap-2">
                             <span id="sheet-editor-count" class="text-xs font-bold text-gray-500">0 rows</span>
@@ -630,9 +936,9 @@ body {
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Manage Projects -->
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
-                    <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-folder-open text-primary mr-2"></i>Manage Projects</h2>
+                    <h2 class="text-base font-bold text-gray-800">Projects</h2>
                     <form id="admin-add-project-form" class="flex gap-2">
-                        <input type="text" id="admin-new-project-name" required placeholder="New project name..." class="flex-1 px-3 py-2 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
+                        <input type="text" id="admin-new-project-name" required class="flex-1 px-3 py-2 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
                         <button type="submit" class="px-3.5 py-2 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs transition">Add</button>
                     </form>
                     <div id="admin-projects-list" class="space-y-2"></div>
@@ -641,12 +947,12 @@ body {
                 <!-- Manage Roster -->
                 <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="text-base font-bold text-gray-800"><i class="fa-solid fa-users text-accent_cyan mr-2"></i>Active Roster (Students &amp; Mentors)</h2>
+                        <h2 class="text-base font-bold text-gray-800">Roster</h2>
                         <button type="button" onclick="openArchivedStudentsModal()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
                             <i class="fa-solid fa-box-archive mr-1"></i>Archived Members (<span id="archived-members-count">0</span>)
                         </button>
                     </div>
-                    <div id="admin-roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1"></div>
+                    <div id="admin-roster-list" class="selectable grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1"></div>
                 </div>
             </div>
 
@@ -656,8 +962,7 @@ body {
                 <div class="p-6 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-black text-gray-800"><i class="fa-solid fa-flag-checkered text-accent_orange mr-2"></i>End-of-Meeting Tally &amp; Dual Email Broadcast</h2>
-                            <p class="text-xs text-gray-500">Select subteams that met today, record the session to the public leaderboard, and launch Student &amp; Mentor emails.</p>
+                            <h2 class="text-lg font-black text-gray-800">End of meeting</h2>
                         </div>
                         <button type="button" id="meeting-all-subteams-btn" onclick="toggleAllMeetingSubteams()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition self-start sm:self-auto">
                             <i class="fa-solid fa-check-double mr-1"></i>All Subteams
@@ -668,11 +973,11 @@ body {
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
-                            <label for="admin-meeting-note" class="block text-xs font-bold text-gray-700 uppercase mb-1">Meeting Note / Session Label</label>
-                            <input type="text" id="admin-meeting-note" placeholder="e.g., Saturday Build Day — Swerve &amp; Elevator Integration" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
+                            <label for="admin-meeting-note" class="block text-xs font-bold text-gray-700 uppercase mb-1">Session note</label>
+                            <input type="text" id="admin-meeting-note" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
                         </div>
                         <div>
-                            <label for="admin-meeting-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Meeting Hours (For Mentors)</label>
+                            <label for="admin-meeting-hours" class="block text-xs font-bold text-gray-700 uppercase mb-1">Mentor hours</label>
                             <input type="number" id="admin-meeting-hours" value="2.5" step="0.25" min="0.25" max="24" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary">
                         </div>
                     </div>
@@ -681,8 +986,7 @@ body {
                     <div class="p-4 rounded-xl bg-cyan-50/40 border border-cyan-200 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-xs font-extrabold text-cyan-900 uppercase"><i class="fa-solid fa-chalkboard-user mr-1.5 text-accent_cyan"></i>Mentors Present (Auto-Defaulted by Subteam)</h3>
-                                <p class="text-[11px] text-gray-600">Mentors assigned to the selected subteams are checked by default. Click to toggle who attended, or quick-add a mentor below.</p>
+                                <h3 class="text-xs font-extrabold text-cyan-900 uppercase">Mentors present</h3>
                             </div>
                             <button type="button" onclick="resetMeetingMentorsToDefaults()" class="px-2.5 py-1.5 bg-white hover:bg-cyan-50 text-cyan-800 border border-cyan-200 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-solid fa-rotate-left mr-1"></i>Reset Defaults
@@ -690,7 +994,7 @@ body {
                         </div>
                         <div id="meeting-mentors-list" class="flex flex-wrap gap-2"></div>
                         <div class="pt-2 border-t border-cyan-200/70">
-                            <p class="text-[11px] font-bold text-gray-600 mb-1.5">Quick-Add Mentor Present (saves to roster &amp; checks them in):</p>
+                            <p class="text-[11px] font-bold text-gray-600 mb-1.5">Add mentor</p>
                             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                                 <input type="text" id="quick-mentor-name" placeholder="Mentor Name" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-accent_cyan">
                                 <input type="email" id="quick-mentor-email" placeholder="Mentor Email" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-accent_cyan">
@@ -704,7 +1008,7 @@ body {
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-200 space-y-2.5">
-                            <h3 class="text-xs font-extrabold text-primary uppercase"><i class="fa-solid fa-user-graduate mr-1"></i>Student Email Template</h3>
+                            <h3 class="text-xs font-extrabold text-primary uppercase">Student email</h3>
                             <input type="text" id="admin-broadcast-subject" value="FRC 11727 SlipStream — Please Log Today's Build Hours" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">
                             <textarea id="admin-broadcast-body" rows="3" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">Hi Team,
 
@@ -714,7 +1018,7 @@ Great work at today's meeting! Please submit your engineering hours &amp; docume
                         </div>
 
                         <div class="p-4 rounded-xl bg-cyan-50/50 border border-cyan-200 space-y-2.5">
-                            <h3 class="text-xs font-extrabold text-cyan-800 uppercase"><i class="fa-solid fa-chalkboard-user mr-1"></i>Mentor Company Hours Email Template</h3>
+                            <h3 class="text-xs font-extrabold text-cyan-800 uppercase">Mentor email</h3>
                             <input type="text" id="admin-mentor-subject" value="FRC 11727 SlipStream — Mentor Volunteer Hours Logged (Company Matching)" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">
                             <textarea id="admin-mentor-body" rows="3" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">Hi Mentors,
 
@@ -738,8 +1042,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                 <div class="p-6 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-black text-gray-800"><i class="fa-solid fa-bell text-accent_orange mr-2"></i>Automated Task Email Reminders</h2>
-                            <p class="text-xs text-gray-500">Automatically checks every 15 minutes for tasks untouched for 3+ days or due within 24 hours. Archived members are never emailed.</p>
+                            <h2 class="text-lg font-black text-gray-800">Task reminders</h2>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="auto-reminder-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Auto-Check Active</span>
@@ -756,12 +1059,12 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                     <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <label for="admin-email-relay-url" class="text-xs font-bold text-gray-700 uppercase">
-                                <i class="fa-solid fa-bolt text-accent_cyan mr-1"></i>Auto-Send Email Relay URL <span class="text-gray-400 font-normal normal-case">(Optional — Google Apps Script or Webhook for silent background sending)</span>
+                                <i class="fa-solid fa-bolt text-accent_cyan mr-1"></i>Relay URL
                             </label>
                             <span class="text-[11px] text-gray-500">Last auto-check: <strong id="admin-last-autocheck" class="text-gray-700">Not run yet</strong></span>
                         </div>
-                        <input type="url" id="admin-email-relay-url" placeholder="https://script.google.com/macros/s/.../exec (leave blank to use Force Send mailto links)" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-primary">
-                        <p class="text-[11px] text-gray-500">Placeholders you can use in either template: <code class="bg-gray-200/70 px-1 rounded">{{taskTitle}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{subteam}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{deadline}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{assignees}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{daysStale}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{hoursLeft}}</code></p>
+                        <input type="url" id="admin-email-relay-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-primary">
+                        <p class="text-[11px] text-gray-500">Variables: <code class="bg-gray-200/70 px-1 rounded">{{taskTitle}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{subteam}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{deadline}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{assignees}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{daysStale}}</code>, <code class="bg-gray-200/70 px-1 rounded">{{hoursLeft}}</code></p>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -770,7 +1073,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
-                                        <h3 class="text-xs font-extrabold text-amber-900 uppercase"><i class="fa-solid fa-hourglass-half mr-1 text-accent_orange"></i>3-Day Stale Task Email</h3>
+                                        <h3 class="text-xs font-extrabold text-amber-900 uppercase">Stale tasks</h3>
                                         <span id="stale-task-count-badge" class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-black">0 flagged</span>
                                     </div>
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-gray-700">
@@ -786,7 +1089,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                                     <label for="stale-email-body" class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Email Body</label>
                                     <textarea id="stale-email-body" rows="4" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary"></textarea>
                                 </div>
-                                <div id="stale-tasks-preview" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                                <div id="stale-tasks-preview" class="selectable space-y-1.5 max-h-32 overflow-y-auto"></div>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/80">
                                 <span class="text-[11px] text-gray-500">Last sent: <strong id="stale-last-sent" class="text-gray-700">Never</strong></span>
@@ -801,7 +1104,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
-                                        <h3 class="text-xs font-extrabold text-red-900 uppercase"><i class="fa-solid fa-clock mr-1 text-red-600"></i>24-Hour Deadline Email</h3>
+                                        <h3 class="text-xs font-extrabold text-red-900 uppercase">Due within 24h</h3>
                                         <span id="deadline-task-count-badge" class="px-2 py-0.5 rounded-full bg-red-200/80 text-red-900 text-[10px] font-black">0 flagged</span>
                                     </div>
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-gray-700">
@@ -817,7 +1120,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                                     <label for="deadline-email-body" class="block text-[11px] font-bold text-gray-600 uppercase mb-1">Email Body</label>
                                     <textarea id="deadline-email-body" rows="4" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary"></textarea>
                                 </div>
-                                <div id="deadline-tasks-preview" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                                <div id="deadline-tasks-preview" class="selectable space-y-1.5 max-h-32 overflow-y-auto"></div>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-red-200/80">
                                 <span class="text-[11px] text-gray-500">Last sent: <strong id="deadline-last-sent" class="text-gray-700">Never</strong></span>
@@ -841,7 +1144,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black text-gray-800"><i class="fa-solid fa-shield-halved text-primary mr-2"></i>Admin Unlock</h3>
+            <h3 class="text-lg font-black text-gray-800">Admin Unlock</h3>
             <button type="button" onclick="closeAdminLogin()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="admin-login-form" class="space-y-4">
@@ -861,7 +1164,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black text-gray-800"><i class="fa-solid fa-user-pen text-accent_cyan mr-2"></i>Edit Profile</h3>
+            <h3 class="text-lg font-black text-gray-800">Edit Profile</h3>
             <button type="button" onclick="closeEditProfileModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="edit-profile-form" class="space-y-3">
@@ -878,7 +1181,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
                 <input type="text" id="edit-prof-company" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
             </div>
             <div>
-                <label for="edit-prof-subteam" class="block text-xs font-bold text-gray-700 uppercase mb-1">Primary Subteam</label>
+                <label for="edit-prof-subteam" class="block text-xs font-bold text-gray-700 uppercase mb-1">Subteam</label>
                 <select id="edit-prof-subteam" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-primary"></select>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -899,8 +1202,8 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
         <form id="task-form" class="space-y-3">
             <input type="hidden" id="task-id">
             <div>
-                <label for="task-title" class="block text-xs font-bold text-gray-700 uppercase mb-1">Task Title</label>
-                <input type="text" id="task-title" required placeholder="e.g., Assemble intake rollers" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                <label for="task-title" class="block text-xs font-bold text-gray-700 uppercase mb-1">Title</label>
+                <input type="text" id="task-title" required class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -932,7 +1235,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
             </div>
             <div>
                 <label for="task-desc" class="block text-xs font-bold text-gray-700 uppercase mb-1">Description</label>
-                <textarea id="task-desc" rows="3" placeholder="Details, CAD links, or acceptance criteria..." class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"></textarea>
+                <textarea id="task-desc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"></textarea>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
                 <div id="task-edit-actions" class="hidden flex gap-2">
@@ -956,7 +1259,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 <div id="archive-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black text-gray-800"><i class="fa-solid fa-box-archive text-gray-500 mr-2"></i>Archived Tasks</h3>
+            <h3 class="text-lg font-black text-gray-800">Archived Tasks</h3>
             <button type="button" onclick="closeArchiveModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="archived-tasks-list" class="space-y-2.5"></div>
@@ -967,7 +1270,7 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 <div id="archived-students-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black text-gray-800"><i class="fa-solid fa-users-slash text-gray-500 mr-2"></i>Archived Members &amp; Mentors</h3>
+            <h3 class="text-lg font-black text-gray-800">Archived members</h3>
             <button type="button" onclick="closeArchivedStudentsModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="archived-students-list" class="space-y-2.5"></div>
@@ -990,9 +1293,9 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 <div id="message-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <h3 id="message-modal-title" class="text-lg font-black text-gray-800">Notice</h3>
-        <div id="message-modal-body" class="text-sm text-gray-600 space-y-2"></div>
+        <div id="message-modal-body" class="selectable text-sm text-gray-600 space-y-2"></div>
         <div class="flex justify-end pt-2">
-            <button type="button" onclick="closeMessageModal()" class="px-4 py-2 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs">Got it</button>
+            <button type="button" onclick="closeMessageModal()" class="px-4 py-2 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs">Close</button>
         </div>
     </div>
 </div>
@@ -1013,7 +1316,8 @@ Thank you for mentoring today's FRC 11727 SlipStream session! Your volunteer hou
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {
-    getFirestore,
+    initializeFirestore,
+    enableNetwork,
     collection,
     doc,
     setDoc,
@@ -1035,7 +1339,8 @@ const firebaseConfig = {
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
-const db = getFirestore(firebaseApp);
+// Streaming (WebChannel) with automatic fallback to long-polling on networks that block it.
+const db = initializeFirestore(firebaseApp, { experimentalAutoDetectLongPolling: true });
 
 const ADMIN_PASSCODE = '98012';
 
@@ -1340,7 +1645,7 @@ async function pushToCloud(action, payload, options = {}) {
         console.error(`Firestore ${action} error:`, err);
         setSyncUiStatus('error', 'Sync Error');
         if (options.showErrors !== false) {
-            showMessage('Firebase Sync Notice', `Could not save to Firestore (${err.message}). Make sure your Firestore Rules are published.`);
+            showMessage('Save failed', 'Could not save your change. Check your connection and try again.');
         }
         return false;
     }
@@ -1371,6 +1676,29 @@ window.forceSaveAndSync = async (manual = false) => {
     }
 };
 
+const changedTaskIds = new Set();
+const firstSnapshotSeen = {};
+let lastConnToast = 0;
+
+function notifyConnectionIssue() {
+    const now = Date.now();
+    if (now - lastConnToast > 30000) {
+        lastConnToast = now;
+        window.showToast('Connection problem. Retrying.');
+    }
+}
+
+// Re-render on live updates, but never mid-drag (it would cancel the drag).
+function renderLive() {
+    if (window.__dragging) { window.__flushAfterDrag = renderLive; return; }
+    renderAll();
+    if (changedTaskIds.size) {
+        const ids = [...changedTaskIds];
+        changedTaskIds.clear();
+        requestAnimationFrame(() => window.flashTasks(ids));
+    }
+}
+
 function startFirestoreListeners() {
     setSyncUiStatus('syncing', 'Connecting...');
     const collections = ['students', 'projects', 'tasks', 'logs', 'mentorLogs', 'meetings'];
@@ -1399,14 +1727,19 @@ function startFirestoreListeners() {
                     if (updated) currentUser = updated;
                 }
 
+                if (colName === 'tasks' && firstSnapshotSeen.tasks) {
+                    snapshot.docChanges().forEach(c => { if (c.type !== 'removed') changedTaskIds.add(c.doc.id); });
+                }
+                firstSnapshotSeen[colName] = true;
                 lastSyncTimestamp = new Date();
                 setSyncUiStatus('synced', 'Live Sync');
-                renderAll();
+                renderLive();
             },
             (err) => {
                 console.warn(`Firestore listener notice on ${colName}:`, err.message);
                 if (colName !== 'mentorLogs') {
                     setSyncUiStatus('error', 'Rules / Net Error');
+                    notifyConnectionIssue();
                 }
             }
         );
@@ -1450,12 +1783,8 @@ window.switchAuthMode = (mode) => {
 
     const tabIn = document.getElementById('tab-signin');
     const tabUp = document.getElementById('tab-signup');
-    tabIn.className = isSignIn
-        ? 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition'
-        : 'flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition';
-    tabUp.className = !isSignIn
-        ? 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition'
-        : 'flex-1 py-3.5 text-sm font-bold text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition';
+    tabIn.classList.toggle('is-active', isSignIn);
+    tabUp.classList.toggle('is-active', !isSignIn);
 };
 
 window.toggleSignupCompanyField = () => {
@@ -1502,7 +1831,7 @@ function populateQuickSelectRoster() {
         return;
     }
     wrap.classList.remove('hidden');
-    sel.innerHTML = `<option value="">-- Choose from roster --</option>` + active.map(s => `
+    sel.innerHTML = `<option value="">Select member</option>` + active.map(s => `
         <option value="${escapeHtml(s.email)}">${escapeHtml(s.name)} (${s.role === 'mentor' ? 'Mentor' : formatPersonSubteams(s)})</option>
     `).join('');
 }
@@ -1557,11 +1886,11 @@ window.switchTab = (tabName) => {
     activeTab = tabName;
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     const target = document.getElementById(`view-${tabName}`);
-    if (target) target.classList.add('active');
+    if (target) { target.classList.add('active'); playTabEnter(target); }
 
     document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('bg-white/20', active);
+        btn.classList.toggle('is-active', active);
     });
 
     if (tabName === 'dashboard') renderDashboard();
@@ -1637,9 +1966,9 @@ function renderDashboard() {
 
     const totalHours = state.logs.reduce((sum, l) => sum + (parseFloat(l.hours) || 0), 0);
     const openTasks = state.tasks.filter(t => !t.archived && t.status !== 'done').length;
-    document.getElementById('stat-hours').textContent = totalHours.toFixed(1);
-    document.getElementById('stat-projects').textContent = state.projects.length;
-    document.getElementById('stat-tasks').textContent = openTasks;
+    animateNumber(document.getElementById('stat-hours'), totalHours, 1);
+    animateNumber(document.getElementById('stat-projects'), state.projects.length, 0);
+    animateNumber(document.getElementById('stat-tasks'), openTasks, 0);
 
     const myTasksEl = document.getElementById('dash-my-tasks');
     const myTasks = currentUser
@@ -1656,7 +1985,7 @@ function renderDashboard() {
                 ${t.status === 'in_progress' ? 'In Progress' : 'To Do'}
             </span>
         </div>
-    `).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No open tasks assigned to you yet.</p>`;
+    `).join('') : `<p class="text-sm text-gray-400 py-4 text-center">No open tasks</p>`;
 
     const recentLogsEl = document.getElementById('dash-recent-logs');
     const sortedLogs = [...state.logs].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -1681,7 +2010,7 @@ function renderDashboard() {
                 ` : ''}
             </div>
         `;
-    }).join('') : `<p class="text-sm text-gray-400 italic py-4 text-center">No build hours logged yet.</p>`;
+    }).join('') : `<p class="text-sm text-gray-400 py-4 text-center">No logs</p>`;
 }
 
 // ============================================================
@@ -1715,7 +2044,7 @@ function renderKanban() {
         if (!listEl) return;
 
         if (!tasks.length) {
-            listEl.innerHTML = `<p class="text-xs text-gray-400 italic text-center py-8">No tasks in this column.</p>`;
+            listEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-8">Empty</p>`;
             return;
         }
 
@@ -1727,7 +2056,7 @@ function renderKanban() {
             const isStale = st !== 'done' && lastTouchedMs > 0 && (nowMs - lastTouchedMs) >= THREE_DAYS_MS;
 
             return `
-                <div draggable="true"
+                <div draggable="true" data-id="${escapeHtml(t.id)}" data-status="${st}"
                     ondragstart="draggedTaskId = '${escapeJsAttr(t.id)}'; event.dataTransfer.setData('text/plain', '${escapeJsAttr(t.id)}');"
                     onclick="openTaskModal('${escapeJsAttr(t.id)}')"
                     class="task-card bg-white rounded-xl p-3.5 shadow-sm border border-gray-200 hover:border-primary transition space-y-2">
@@ -1826,7 +2155,7 @@ function updateLogPhotoUiState() {
         if (statusEl) {
             statusEl.textContent = pendingLogPhotos.length
                 ? `${pendingLogPhotos.length}/3 photo(s) ready`
-                : 'Up to 3 photos per log';
+                : 'Max 3';
         }
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -2001,7 +2330,7 @@ window.openTaskModal = (taskId = null) => {
             <input type="checkbox" value="${escapeHtml(s.id)}" ${assignedSet.has(s.id) ? 'checked' : ''} class="task-assignee-cb rounded text-primary focus:ring-primary">
             <span>${escapeHtml(s.name)}</span>
         </label>
-    `).join('') : `<p class="text-xs text-gray-400 italic">No active members registered yet.</p>`;
+    `).join('') : `<p class="text-xs text-gray-400">No members</p>`;
 
     document.getElementById('task-edit-actions').classList.toggle('hidden', !task);
     const m = document.getElementById('task-modal');
@@ -2048,7 +2377,7 @@ window.openArchiveModal = () => {
             </div>
             <button type="button" onclick="restoreTask('${escapeJsAttr(t.id)}')" class="px-3 py-1.5 bg-primary hover:bg-primary_light text-white rounded-lg text-xs font-bold">Restore</button>
         </div>
-    `).join('') : `<p class="text-center text-gray-400 italic py-6">No archived tasks.</p>`;
+    `).join('') : `<p class="text-center text-gray-400 py-6">None</p>`;
     const m = document.getElementById('archive-modal');
     m.classList.remove('hidden');
     m.classList.add('flex');
@@ -2096,7 +2425,7 @@ window.exportTasksPDF = () => {
             head: [['Title', 'Project', 'Subteam', 'Status', 'Deadline', 'Assignees']],
             body: rows,
             styles: { fontSize: 9 },
-            headStyles: { fillColor: [15, 43, 91] }
+            headStyles: { fillColor: [16, 26, 44] }
         });
         docPdf.save(`SlipStream_11727_Tasks_${getTodayStr()}.pdf`);
     } catch (err) {
@@ -2124,9 +2453,11 @@ window.populateLogTasks = () => {
     const taskSel = document.getElementById('log-task-link');
     if (!taskSel) return;
     const tasks = state.tasks.filter(t => !t.archived && (!projId || t.projectId === projId));
-    taskSel.innerHTML = `<option value="">-- No linked task --</option>` + tasks.map(t =>
+    const prevTask = taskSel.value;
+    taskSel.innerHTML = `<option value="">No linked task</option>` + tasks.map(t =>
         `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${escapeHtml(t.subteam || 'Team')})</option>`
     ).join('');
+    if (prevTask && tasks.some(t => t.id === prevTask)) taskSel.value = prevTask;
 };
 
 // ============================================================
@@ -2158,7 +2489,7 @@ window.generateRecap = () => {
     if (!container) return;
     const logs = getFilteredRecapLogs();
     if (!logs.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-400 italic">No logs found for the selected timeframe and subteam.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-400">No logs</div>`;
         return;
     }
 
@@ -2322,7 +2653,7 @@ window.renderStudentOverview = () => {
                     </div>
                 `).join('')}
             </div>
-        ` : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400 italic">No hours logged yet for this selection.</div>`;
+        ` : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400">No logs</div>`;
     } else {
         const sorted = [...logs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         container.innerHTML = sorted.length ? sorted.map(l => `
@@ -2339,7 +2670,7 @@ window.renderStudentOverview = () => {
                     </div>
                 ` : ''}
             </div>
-        `).join('') : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400 italic">No logs recorded for this member yet.</div>`;
+        `).join('') : `<div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400">No logs</div>`;
     }
 };
 
@@ -2390,7 +2721,7 @@ function renderAdmin() {
                     <i class="fa-solid fa-trash"></i>
                 </button>
             </div>
-        `).join('') : `<p class="text-xs text-gray-400 italic">No projects yet.</p>`;
+        `).join('') : `<p class="text-xs text-gray-400">No projects</p>`;
     }
 
     // Active roster list (Archive-Only, never delete)
@@ -2414,7 +2745,7 @@ function renderAdmin() {
                     <i class="fa-solid fa-box-archive"></i>
                 </button>
             </div>
-        `).join('') : `<p class="text-xs text-gray-400 italic col-span-2 text-center py-6">No active members or mentors registered yet.</p>`;
+        `).join('') : `<p class="text-xs text-gray-400 col-span-2 text-center py-6">No members</p>`;
     }
 
     const lastSyncEl = document.getElementById('admin-last-sync');
@@ -2475,7 +2806,7 @@ window.adminExportLogsPDF = () => {
             head: [['Date', 'Name', 'Role', 'Subteam', 'Project', 'Hours', 'Documentation', 'Blockers']],
             body: rows,
             styles: { fontSize: 8 },
-            headStyles: { fillColor: [15, 43, 91] }
+            headStyles: { fillColor: [16, 26, 44] }
         });
         const suffix = subFilter === 'all' ? 'All_Subteams' : subFilter.replace(/[^a-z0-9]/gi, '_');
         docPdf.save(`SlipStream_11727_Logs_${suffix}_${getTodayStr()}.pdf`);
@@ -2541,7 +2872,7 @@ function renderArchivedStudentsList() {
     const listEl = document.getElementById('archived-students-list');
     const archived = state.students.filter(s => s.archived);
     if (!archived.length) {
-        listEl.innerHTML = `<p class="text-center text-gray-400 italic py-6">No archived members or mentors.</p>`;
+        listEl.innerHTML = `<p class="text-center text-gray-400 py-6">None</p>`;
         return;
     }
     listEl.innerHTML = archived.map(s => `
@@ -2671,7 +3002,7 @@ function renderSheetEditor() {
 
     const tbody = document.getElementById('sheet-editor-body');
     if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="${schema.cols.length + 1}" class="px-4 py-8 text-center text-gray-400 italic">No rows in ${escapeHtml(activeSheetEditorTab)} yet. Click "Add Row" to create one.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${schema.cols.length + 1}" class="px-4 py-8 text-center text-gray-400">No rows</td></tr>`;
         return;
     }
 
@@ -2784,7 +3115,7 @@ function renderMeetingMentorsSelector() {
     if (!container) return;
     const activeMentors = state.students.filter(s => !s.archived && s.role === 'mentor');
     if (!activeMentors.length) {
-        container.innerHTML = `<p class="text-xs text-gray-500 italic">No active mentors registered yet. Use the quick-add form below to add a mentor present today.</p>`;
+        container.innerHTML = `<p class="text-xs text-gray-500">No mentors</p>`;
         return;
     }
 
@@ -3147,7 +3478,7 @@ function renderAdminTaskReminders() {
                     <span class="text-amber-800 shrink-0">${daysStale}d stale &bull; ${emails.length ? escapeHtml(emails.join(', ')) : 'No assignees'}</span>
                 </div>
             `;
-        }).join('') : `<p class="text-[11px] text-gray-500 italic">No tasks have been stale for 3+ days.</p>`;
+        }).join('') : `<p class="text-[11px] text-gray-500">None stale</p>`;
     }
 
     const deadPreview = document.getElementById('deadline-tasks-preview');
@@ -3160,7 +3491,7 @@ function renderAdminTaskReminders() {
                     <span class="text-red-700 shrink-0">${hoursLeft}h left &bull; ${emails.length ? escapeHtml(emails.join(', ')) : 'No assignees'}</span>
                 </div>
             `;
-        }).join('') : `<p class="text-[11px] text-gray-500 italic">No active tasks are due within the next 24 hours.</p>`;
+        }).join('') : `<p class="text-[11px] text-gray-500">None due</p>`;
     }
 }
 
@@ -3347,6 +3678,9 @@ function initApp() {
     initSubteamSelects();
     populateQuickSelectRoster();
     startFirestoreListeners();
+    window.addEventListener('online', () => { enableNetwork(db).catch(() => {}); });
+    window.addEventListener('offline', () => window.showToast('Offline'));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) enableNetwork(db).catch(() => {}); });
 
     // Run automated 3-day stale & 24-hour deadline check shortly after load, then every 15 minutes
     setTimeout(() => runAutomatedTaskChecks(false), 3500);
@@ -3367,7 +3701,7 @@ function initApp() {
             )
         );
         if (!found) {
-            showAuthError('No matching active member or mentor found. Switch to "New Account" to register.');
+            showAuthError('No match found.');
             return;
         }
         enterWorkspace(found);
@@ -3385,11 +3719,11 @@ function initApp() {
             : [document.getElementById('signup-subteam').value || SUBTEAMS[0]];
 
         if (!name || !email) {
-            showAuthError('Please enter your full name and email address.');
+            showAuthError('Name and email required.');
             return;
         }
         if (state.students.some(s => (s.email || '').toLowerCase() === email)) {
-            showAuthError('An account with this email already exists. Please sign in instead.');
+            showAuthError('Email already registered.');
             return;
         }
 
@@ -3490,7 +3824,7 @@ function initApp() {
         const submitBtn = document.querySelector('#log-form button[type="submit"]');
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Saving to Firebase...';
+            submitBtn.textContent = 'Saving...';
         }
 
         const newLog = {
@@ -3512,7 +3846,7 @@ function initApp() {
 
         if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit Hours Log';
+            submitBtn.textContent = 'Submit';
         }
 
         if (!saved) return;
@@ -3550,6 +3884,270 @@ if (document.readyState === 'loading') {
 } else {
     initApp();
 }
+</script>
+<script>
+/* SlipStream UI layer: custom dropdowns, count-up numbers, toasts, live-update flash */
+(function () {
+    'use strict';
+
+    // ---------------- Custom dropdowns ----------------
+    var CHEV = '<svg class="cs-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2.5 5l4.5 4.5L11.5 5"/></svg>';
+    var CHECK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M2.5 7.5l3 3 6-7"/></svg>';
+    var valueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    var indexDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+    var LAYOUT = /^((sm|md|lg|xl):)?(w-|min-w-|max-w-|flex-|grow|shrink|col-span-|self-|m[trblxy]?-|basis-)/;
+    var openCs = null;
+
+    function closeOpen() {
+        if (!openCs) return;
+        var o = openCs; openCs = null;
+        o.wrap.classList.remove('is-open');
+        o.trigger.setAttribute('aria-expanded', 'false');
+        if (o.panel && o.panel.parentNode) o.panel.parentNode.removeChild(o.panel);
+        document.removeEventListener('pointerdown', onDocDown, true);
+        document.removeEventListener('scroll', onDocScroll, true);
+        window.removeEventListener('resize', closeOpen);
+    }
+    function onDocDown(e) {
+        if (!openCs) return;
+        if (openCs.panel.contains(e.target) || openCs.wrap.contains(e.target)) return;
+        closeOpen();
+    }
+    function onDocScroll(e) {
+        if (openCs && openCs.panel.contains(e.target)) return;
+        closeOpen();
+    }
+
+    function enhance(sel) {
+        if (sel.dataset.cs || sel.multiple) return;
+        sel.dataset.cs = '1';
+        var wrap = document.createElement('div');
+        wrap.className = 'cs';
+        Array.prototype.forEach.call(sel.classList, function (c) { if (LAYOUT.test(c)) wrap.classList.add(c); });
+        if (sel.classList.contains('sheet-cell-input')) { wrap.classList.add('cs-compact', 'w-full'); }
+
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'cs-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        var label = document.createElement('span');
+        label.className = 'cs-label';
+        trigger.appendChild(label);
+        trigger.insertAdjacentHTML('beforeend', CHEV);
+
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(trigger);
+        wrap.appendChild(sel);
+        sel.tabIndex = -1;
+        sel.setAttribute('aria-hidden', 'true');
+
+        var state = { wrap: wrap, trigger: trigger, sel: sel, panel: null, active: -1, typed: '', typedAt: 0 };
+
+        function refresh() {
+            var opt = sel.options[sel.selectedIndex];
+            label.textContent = opt ? opt.text : '';
+            label.classList.toggle('is-placeholder', !opt || opt.value === '');
+            trigger.disabled = sel.disabled;
+        }
+        state.refresh = refresh;
+
+        // Programmatic changes (select.value = x) do not fire events, so hook the setters.
+        Object.defineProperty(sel, 'value', {
+            configurable: true,
+            get: function () { return valueDesc.get.call(this); },
+            set: function (v) { valueDesc.set.call(this, v); refresh(); }
+        });
+        Object.defineProperty(sel, 'selectedIndex', {
+            configurable: true,
+            get: function () { return indexDesc.get.call(this); },
+            set: function (v) { indexDesc.set.call(this, v); refresh(); }
+        });
+        new MutationObserver(function () { queueMicrotask(refresh); })
+            .observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected'] });
+        sel.addEventListener('change', refresh);
+        sel.addEventListener('focus', function () { trigger.focus(); });
+
+        function items() { return Array.prototype.slice.call(sel.options); }
+
+        function choose(i) {
+            var o = sel.options[i];
+            if (!o || o.disabled) return;
+            var changed = sel.selectedIndex !== i;
+            sel.selectedIndex = i;
+            refresh();
+            closeOpen();
+            trigger.focus();
+            if (changed) {
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        function setActive(i, scroll) {
+            var btns = state.panel ? state.panel.querySelectorAll('.cs-opt') : [];
+            if (!btns.length) return;
+            i = Math.max(0, Math.min(btns.length - 1, i));
+            Array.prototype.forEach.call(btns, function (b, n) { b.classList.toggle('is-active', n === i); });
+            state.active = i;
+            if (scroll !== false) btns[i].scrollIntoView({ block: 'nearest' });
+        }
+
+        function open() {
+            if (sel.disabled) return;
+            if (openCs && openCs.sel === sel) { closeOpen(); return; }
+            closeOpen();
+            var panel = document.createElement('div');
+            panel.className = 'cs-panel';
+            panel.setAttribute('role', 'listbox');
+            var opts = items();
+            if (!opts.length) { panel.innerHTML = '<div class="cs-opt" style="color:#8f9bad">Empty</div>'; }
+            opts.forEach(function (o, i) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cs-opt';
+                b.setAttribute('role', 'option');
+                b.disabled = o.disabled;
+                var selected = i === sel.selectedIndex;
+                b.setAttribute('aria-selected', selected ? 'true' : 'false');
+                var t = document.createElement('span');
+                t.textContent = o.text;
+                b.appendChild(t);
+                if (selected) b.insertAdjacentHTML('beforeend', CHECK);
+                b.addEventListener('click', function () { choose(i); });
+                b.addEventListener('mousemove', function () { if (state.active !== i) setActive(i, false); });
+                panel.appendChild(b);
+            });
+            document.body.appendChild(panel);
+            state.panel = panel;
+
+            var r = trigger.getBoundingClientRect();
+            panel.style.minWidth = r.width + 'px';
+            var ph = Math.min(panel.scrollHeight, 264);
+            var below = window.innerHeight - r.bottom - 12;
+            var up = below < ph && r.top > below;
+            panel.classList.toggle('up', up);
+            var left = Math.max(8, Math.min(r.left, window.innerWidth - panel.offsetWidth - 8));
+            panel.style.left = left + 'px';
+            if (up) { panel.style.bottom = (window.innerHeight - r.top + 6) + 'px'; panel.style.maxHeight = Math.min(264, r.top - 14) + 'px'; }
+            else { panel.style.top = (r.bottom + 6) + 'px'; panel.style.maxHeight = Math.min(264, Math.max(120, below)) + 'px'; }
+
+            wrap.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            openCs = state;
+            setActive(sel.selectedIndex < 0 ? 0 : sel.selectedIndex);
+            document.addEventListener('pointerdown', onDocDown, true);
+            document.addEventListener('scroll', onDocScroll, true);
+            window.addEventListener('resize', closeOpen);
+        }
+
+        trigger.addEventListener('click', open);
+        trigger.addEventListener('keydown', function (e) {
+            var isOpen = openCs && openCs.sel === sel;
+            var k = e.key;
+            if (!isOpen) {
+                if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ') { e.preventDefault(); open(); }
+                return;
+            }
+            if (k === 'Escape') { e.preventDefault(); closeOpen(); }
+            else if (k === 'Tab') { closeOpen(); }
+            else if (k === 'ArrowDown') { e.preventDefault(); setActive(state.active + 1); }
+            else if (k === 'ArrowUp') { e.preventDefault(); setActive(state.active - 1); }
+            else if (k === 'Home') { e.preventDefault(); setActive(0); }
+            else if (k === 'End') { e.preventDefault(); setActive(9999); }
+            else if (k === 'Enter' || k === ' ') { e.preventDefault(); choose(state.active); }
+            else if (k.length === 1) {
+                var now = Date.now();
+                state.typed = (now - state.typedAt > 700 ? '' : state.typed) + k.toLowerCase();
+                state.typedAt = now;
+                var list = items();
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i].text.trim().toLowerCase().indexOf(state.typed) === 0) { setActive(i); break; }
+                }
+            }
+        });
+
+        refresh();
+    }
+
+    function enhanceAll(root) {
+        if (root.nodeType !== 1) return;
+        if (root.tagName === 'SELECT') enhance(root);
+        else Array.prototype.forEach.call(root.querySelectorAll('select'), enhance);
+    }
+
+    document.addEventListener('reset', function (e) {
+        setTimeout(function () {
+            Array.prototype.forEach.call(e.target.querySelectorAll('select'), function (s) { s.dispatchEvent(new Event('change')); });
+        }, 0);
+    });
+
+    enhanceAll(document.body);
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, enhanceAll); });
+    }).observe(document.body, { childList: true, subtree: true });
+
+    // ---------------- Count-up numbers ----------------
+    var counters = new WeakMap();
+    window.animateNumber = function (el, value, decimals) {
+        if (!el) return;
+        decimals = decimals || 0;
+        var target = Number(value) || 0;
+        var from = counters.has(el) ? counters.get(el).to : 0;
+        if (counters.has(el)) cancelAnimationFrame(counters.get(el).raf);
+        if (from === target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            el.textContent = target.toFixed(decimals);
+            counters.set(el, { to: target, raf: 0 });
+            return;
+        }
+        var start = performance.now(), dur = 700;
+        function tick(now) {
+            var p = Math.min(1, (now - start) / dur);
+            var eased = 1 - Math.pow(1 - p, 4);
+            el.textContent = (from + (target - from) * eased).toFixed(decimals);
+            if (p < 1) counters.set(el, { to: target, raf: requestAnimationFrame(tick) });
+        }
+        counters.set(el, { to: target, raf: requestAnimationFrame(tick) });
+    };
+
+    // ---------------- Toasts ----------------
+    window.showToast = function (msg) {
+        var wrap = document.querySelector('.toast-wrap');
+        if (!wrap) { wrap = document.createElement('div'); wrap.className = 'toast-wrap'; document.body.appendChild(wrap); }
+        var t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        wrap.appendChild(t);
+        setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 320); }, 3800);
+    };
+
+    // ---------------- Tab entry animation (only on tab change) ----------------
+    window.playTabEnter = function (el) {
+        if (!el) return;
+        el.classList.remove('enter');
+        void el.offsetWidth;
+        el.classList.add('enter');
+        clearTimeout(el._enterT);
+        el._enterT = setTimeout(function () { el.classList.remove('enter'); }, 1100);
+    };
+
+    // ---------------- Drag feedback + live-update flash ----------------
+    document.addEventListener('dragstart', function (e) {
+        var c = e.target.closest && e.target.closest('.task-card');
+        if (c) { c.classList.add('dragging'); window.__dragging = true; }
+    });
+    document.addEventListener('dragend', function () {
+        window.__dragging = false;
+        document.querySelectorAll('.task-card.dragging').forEach(function (c) { c.classList.remove('dragging'); });
+        if (window.__flushAfterDrag) { var f = window.__flushAfterDrag; window.__flushAfterDrag = null; f(); }
+    });
+    window.flashTasks = function (ids) {
+        ids.forEach(function (id) {
+            var el = document.querySelector('.task-card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+            if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+        });
+    };
+})();
 </script>
 </body>
 </html>
